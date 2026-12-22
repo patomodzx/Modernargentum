@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ARGENTUM</string>
+    <string name="tile_label">Optimizar ya</string>
+    <string name="channel_pairing">argentum_pairing</string>
+    <string name="channel_pairing_name">Emparejamiento y conexión</string>
+    <string name="channel_session">argentum_session</string>
+    <string name="channel_session_name">Partidas e IA</string>
+    <string name="channel_monitor">argentum_monitor</string>
+    <string name="channel_monitor_name">Detección automática</string>
+</resources>

@@ -1,2 +1,0 @@
-b97ed0aa9933a53fc298c2d41d28b89129c3ed77e844d207000140674f57acc1  /tmp/mobile-fixed/android-project/app/build/outputs/apk/debug/app-debug.apk
-8f2b000da203c82ca1ed33b65720a1075cd33e0a853571d552d875d7912f5970  /tmp/mobile-fixed/android-project/app/build/outputs/apk/release/argentum-release.apk

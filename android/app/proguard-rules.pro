@@ -1,0 +1,3 @@
+-keep class rikka.shizuku.** { *; }
+-keep class com.argentum.app.core.QuickTileService { *; }
+-keep class com.argentum.app.core.AutoDetectService { *; }

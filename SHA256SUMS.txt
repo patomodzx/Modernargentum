@@ -1,4 +1,0 @@
-b35d1d381f4afe65e34c1ff59fdd46a9ff103e0954def0fe7c658699cfbb9f4c  dist/index.html
-0dc5491a3e016657fedccc5e3e4b59c7f264ae85ab0a3edc052034d23ef43dff  android-project/app/build/outputs/apk/debug/app-debug.apk
-29e423b24f31f6027aeff8fc399d712b299a003e9469552a9db8b737d8f948ad  android-project/app/build/outputs/apk/release/app-release-unsigned.apk
-0f0db83015a985919d03fb500e5d9315d411d15881f6d64e55596378406c2323  android-project/app/build/outputs/apk/release/argentum-release.apk

@@ -1,1 +1,0 @@
-4f31e157e70ecc15816faf970b51841e317648d5d1cb450186a6d4cb22ce707d  /tmp/mobile-fixed/android-project/app/build/outputs/apk/debug/app-debug.apk

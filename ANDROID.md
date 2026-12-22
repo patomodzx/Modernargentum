@@ -46,3 +46,42 @@ Escalera verificada, cero fabricación, benchmark A/B, captura screencap, ping r
 
 ## Nuevas clases
 `Lang`, `HugoBrain`, `HugoService`, `Capture`, `Bench`, `OnboardingActivity`; tablas `hugo` y métodos `report()`/`hugoLog()` en `ArgentumDb`; `AutoDetectService` publica el juego activo para que Hugo sepa qué medir.
+
+---
+
+# Versión 17.0.0 · AX Manager + Alternativa a Shizuku + APK Compilado
+
+## Errores de compilación corregidos y verificados con Gradle 8.7 + SDK 35
+- `HugoService.java`: corregido import `android.view.animation.OvershootInterpolator` y referencia `HugoService.this::tick` dentro del `Runnable`.
+- `PlayActivity.java`: corregido acceso a `PlayActivity.ROUND_MS` desde `ArenaView` y `return finish();` en método `void`.
+- `ModulesActivity.java`: eliminado `Lang.t(this, ...)` de inicializador estático.
+- `gradle.properties` / `build.gradle`: `android.suppressUnsupportedCompileSdk=35`, Java 11 compatible con AIDE PLUS y GitHub Actions, `androidx.annotation:annotation:1.3.0`, firma debug en release y wrapper `gradlew` incluido.
+
+## Nuevas capacidades (Alternativa a Shizuku + AX Manager)
+- **`PrivilegeEngine`:** motor triple automático: 1) Shizuku/Sui, 2) Root (`su` UID 0), 3) Puente ADB inalámbrico propio con descubrimiento mDNS nativo (`NsdManager`).
+- **`AxManager` + `AxManagerActivity` (pestaña `AX`):**
+  - **Auto-desbloqueo de permisos de ARGENTUM** en 1 toque (`GET_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `WRITE_SECURE_SETTINGS`, `DUMP`).
+  - **Explorador de `/Android/data` y `/Android/obb`:** listar carpetas bloqueadas por Scoped Storage, ver tamaños (`du -sh`), limpiar caché por juego, hacer backup a `/sdcard/ARGENTUM/backups` y leer archivos de configuración.
+  - **Gestor de Apps, Permisos y `AppOps`:** restringir segundo plano (`RUN_IN_BACKGROUND ignore`), controlar `WAKE_LOCK`, otorgar/revocar permisos (`pm grant`), congelar/descongelar apps (`pm disable-user --user 0`) y `pm trim-caches`.
+  - **Terminal Shell Privilegiada** con presets rápidos.
+- **Panel de Borde Turbo mejorado (`HugoService`):**
+  - 4 modos rápidos (Eco / Balance / Turbo / Extremo).
+  - **Mira / Crosshair flotante** centrada sobre shooters (no intercepta toques).
+  - Cambio de lado (izquierda/derecha) desde el propio panel, limpiador de caché y acceso directo a AX Manager.
+- **Descarga directa:**
+  - `public/downloads/ARGENTUM-v17.0.0.apk` (378 KB) y `public/downloads/ARGENTUM-v17.0.0-release.apk` (307 KB).
+  - `public/downloads/ARGENTUM-android-project.zip` (310 KB, solo proyecto Android nativo + APK compilado dentro).
+
+---
+
+# Versión 18.0.0 · Alto Calibre (Verificada con JUnit + Lint + Gradle 8.7)
+
+## Novedades técnicas inspiradas en proyectos reales de Android (Shizuku, FrameX, aShell, Hail, gamebooster-shizuku)
+- **Notificación interactiva `RemoteInput` (`AdbPairingReceiver` + `Notify.startPairingReplyPrompt`):** escribe los 6 dígitos directamente desde la barra de notificaciones sin cerrar "Emparejar dispositivo con código", igual que Shizuku.
+- **Auto-arranque tras reinicio (`BootReceiver`):** opción en Ajustes para restaurar Hugo, Detección Automática y Depuración Wi-Fi al encender el teléfono.
+- **Snapshot Crash-Safe + Apply & Verify (`Optimizer.captureSnapshot`):** lee y guarda los valores originales del sistema antes de aplicar ajustes y verifica con `settings get` cada modificación.
+- **Compilación ART/DEX (`Optimizer.compileGameDex`) y GameOverlay Android 12+ (`cmd game set --mode --downscale --fps`):** reduce tirones de shaders y JIT en juegos pesados.
+- **Diagnóstico multi-sensor térmico + CPU (`HugoBrain.readCpuTemp` / `thermalsReport`):** lee `/sys/class/thermal/thermal_zone*`, `dumpsys thermalservice` y `scaling_cur_freq`.
+- **Hibernación estilo Hail (`AxManager.suspendApp` con `pm suspend --user 0`) + logs de Terminal (`saveLogToFile`).**
+- **Canvas espacial animado (`Ui.heroSpace`) + iconos reales de apps instaladas (`Ui.gameIcon`).**
+- **Suite de verificación ejecutada:** `testDebugUnitTest` (5/5 OK), `lintDebug` (0 errores), `assembleDebug` + `assembleRelease` (`BUILD SUCCESSFUL`), `apksigner verify` OK.

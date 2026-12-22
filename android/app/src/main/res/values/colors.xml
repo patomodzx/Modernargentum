@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#FF08080B</color>
-    <color name="surface">#FF141419</color>
-    <color name="surface2">#FF1C1C24</color>
-    <color name="surface3">#FF282831</color>
-    <color name="accent">#FF7C3AED</color>
-    <color name="accent2">#FFA855F7</color>
-    <color name="accent_soft">#FFD8B4FE</color>
-    <color name="accent_faint">#FF2B2145</color>
-    <color name="ink">#FFF4F2F8</color>
-    <color name="ink2">#FFB6B1C2</color>
-    <color name="ink3">#FF7F7A90</color>
-    <color name="ok">#FF34D399</color>
-    <color name="warn">#FFF5B63C</color>
-    <color name="bad">#FFFB7185</color>
-    <color name="launcher_bg">#FF120A22</color>
+    <color name="carbon_950">#0A0B0E</color>
+    <color name="carbon_900">#101116</color>
+    <color name="carbon_850">#14151B</color>
+    <color name="carbon_800">#191A21</color>
+    <color name="carbon_750">#1F2028</color>
+    <color name="carbon_700">#26272F</color>
+    <color name="carbon_600">#33343D</color>
+
+    <color name="silver_100">#F4F5F8</color>
+    <color name="silver_200">#E7E8EC</color>
+    <color name="silver_300">#CBCCD4</color>
+    <color name="silver_400">#A8AAB6</color>
+    <color name="silver_500">#7D7F8D</color>
+    <color name="silver_600">#555764</color>
+
+    <color name="mint">#3DDC84</color>
+    <color name="mint_dim">#2BB56A</color>
+    <color name="amberx">#F5C542</color>
+    <color name="coral">#FF6B57</color>
 </resources>

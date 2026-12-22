@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ARGENTUM</string>
-    <string name="tile_label">Optimizar ya</string>
-    <string name="channel_pairing">argentum_pairing</string>
-    <string name="channel_pairing_name">Emparejamiento y conexión</string>
-    <string name="channel_session">argentum_session</string>
-    <string name="channel_session_name">Partidas e IA</string>
-    <string name="channel_monitor">argentum_monitor</string>
-    <string name="channel_monitor_name">Detección automática</string>
+    <string name="app_subtitle">System Tuner</string>
+    <string name="root_checking">comprobando root…</string>
+    <string name="root_granted">ROOT · OK (uid=0)</string>
+    <string name="root_absent">SIN ROOT — comandos por ADB</string>
+    <string name="action_optimize">OPTIMIZAR AHORA</string>
+    <string name="action_restore">RESTAURAR VALORES DE FÁBRICA</string>
+    <string name="action_kill">MATAR PROCESOS</string>
+    <string name="action_trim">LIBERAR CACHÉ</string>
+    <string name="log_title">REGISTRO DEL SISTEMA</string>
 </resources>

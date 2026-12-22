@@ -7,6 +7,7 @@
 export interface ArgentumBridge {
   exec: (cmd: string) => string;
   isReady: () => boolean;
+  connectionMode: () => string;
   requestShizuku: () => void;
   openShizuku: () => void;
   openDevOptions: () => void;
@@ -48,6 +49,10 @@ export const native = {
     } catch {
       /* noop */
     }
+  },
+
+  connectionMode(): string {
+    try { return window.Argentum?.connectionMode() ?? ""; } catch { return ""; }
   },
 
   openShizuku() {

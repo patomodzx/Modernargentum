@@ -56,6 +56,9 @@ class Bridge(private val activity: MainActivity) {
     fun isReady(): Boolean = Engine.mode() != Mode.NONE
 
     @JavascriptInterface
+    fun connectionMode(): String = Engine.mode().label
+
+    @JavascriptInterface
     fun requestShizuku() {
         Engine.shizukuRequest()
     }

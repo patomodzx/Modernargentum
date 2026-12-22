@@ -1,4 +1,4 @@
-6ed57a504f38a42776db94ef163a1f5c29444392d0d87cb40b424f278bf1ee2b  dist/index.html
-50fd1a38b10af1e8fc4f7d2b9c3c5b6b4c69f206fd0a3a342ba415b44227e845  android-project/app/build/outputs/apk/debug/app-debug.apk
-0c377498bba0b04af7893b4eca52cc05b4ba4c3e850781978eb6e9a8e44ca206  android-project/app/build/outputs/apk/release/app-release-unsigned.apk
-e65d4d4861cecd97e5bde4ae8d6c7d40b3fddc4bbbab0feb429fb37e9ffbcb8e  android-project/app/build/outputs/apk/release/argentum-release.apk
+a8fd0edc2eacaea716f63ee46f9ec1edb5296a2e31c8e0cf267a847c6d3e65d1  dist/index.html
+ff6bea3511e27afe8024315bb02693373a69a610b26991f31318c23523ecd16f  android-project/app/build/outputs/apk/debug/app-debug.apk
+05b1da486bac3dd01e8a10bcf763f6e75d0391bb6bc1591240edb9de089ee051  android-project/app/build/outputs/apk/release/app-release-unsigned.apk
+ee27175378affaa5214ef574ebb8a472bcd9f6c9644a6bea9b02be1db889c474  android-project/app/build/outputs/apk/release/argentum-release.apk

@@ -169,9 +169,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const setToggle = useCallback(
     (id: string, v: boolean) => {
-      setToggles((prev) => ({ ...prev, [id]: v }));
       const f = FEATURES.find((x) => x.id === id);
       if (!f) return;
+      const unsupported = /^(argentum\b)|\/sys\/\.\.\./.test(f.cmd);
+      if (unsupported) {
+        setToggles((prev) => ({ ...prev, [id]: false }));
+        log("warn", `${f.title}: esta función todavía no tiene una implementación Android segura`);
+        return;
+      }
+      setToggles((prev) => ({ ...prev, [id]: v }));
       if (v) {
         log("cmd", f.cmd);
         log("ok", `${f.title} → activado`);
@@ -186,9 +192,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const toggle = useCallback(
     (id: string) => {
       const next = !toggles[id];
+      const f = FEATURES.find((x) => x.id === id);
+      const unsupported = !!f && /^(argentum\b)|\/sys\/\.\.\./.test(f.cmd);
+      if (unsupported) {
+        log("warn", `${f.title}: no se activó porque el comando no existe en Android`);
+        return;
+      }
       sfx.toggle(next);
       setToggles((prev) => ({ ...prev, [id]: next }));
-      const f = FEATURES.find((x) => x.id === id);
       if (f) {
         if (next) {
           log("cmd", f.cmd);
@@ -270,7 +281,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     log("ok", `${game.name} preparado · objetivo ${fpsTarget} FPS`);
     showToast(`${game.name} listo para jugar`);
     sfx.launch();
-    setInGame(true);
+    // El juego real se abrió con su Activity Android; no mostrar una partida HTML simulada.
+    setInGame(false);
+    setGame(null);
   }, [game, scale, fpsTarget, sensX, sensY, shizuku, log, showToast]);
 
   const bumpAi = useCallback(() => {

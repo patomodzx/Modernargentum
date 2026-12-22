@@ -82,7 +82,8 @@ class Bridge(private val activity: MainActivity) {
     fun exec(cmd: String): String {
         return try {
             val normalized = cmd.trim().removePrefix("adb shell ")
-            Engine.exec(normalized).out
+            val result = Engine.exec(normalized)
+            if (result.ok) result.out else "ERR: ${result.out.ifBlank { "Android rechazó el comando" }}"
         } catch (e: Exception) {
             "ERR: ${e.message}"
         }

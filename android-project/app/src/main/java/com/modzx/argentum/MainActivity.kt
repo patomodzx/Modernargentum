@@ -21,6 +21,9 @@ import org.json.JSONObject
  */
 class MainActivity : android.app.Activity() {
 
+    internal val notificationRequestCode = 4131
+    internal var pairingPending = false
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +47,23 @@ class MainActivity : android.app.Activity() {
     override fun onResume() {
         super.onResume()
         Engine.io.execute { if (ArgAdb.paired(this) && !ArgAdb.connected()) PairFlow.connectNow(applicationContext, 6000) }
+    }
+
+    internal fun launchPairingService() {
+        try {
+            PairFlow.channel(this)
+            val intent = Intent(this, PairService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
+            startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+        } catch (_: Exception) { }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == notificationRequestCode && pairingPending) {
+            pairingPending = false
+            launchPairingService()
+        }
     }
 }
 
@@ -90,12 +110,14 @@ class Bridge(private val activity: MainActivity) {
 
     @JavascriptInterface
     fun startPairing() {
-        try {
-            PairFlow.channel(activity)
-            val intent = Intent(activity, PairService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) activity.startForegroundService(intent) else activity.startService(intent)
-            activity.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
-        } catch (e: Exception) { }
+        activity.runOnUiThread {
+            if (Build.VERSION.SDK_INT >= 33 && activity.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                activity.pairingPending = true
+                activity.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), activity.notificationRequestCode)
+            } else {
+                activity.launchPairingService()
+            }
+        }
     }
 
     @JavascriptInterface

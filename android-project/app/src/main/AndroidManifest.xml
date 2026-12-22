@@ -46,7 +46,14 @@
 
 
         <receiver android:name=".PairingReceiver" android:exported="false" />
-        <service android:name=".PairService" android:exported="false" android:foregroundServiceType="specialUse" />
+        <service
+            android:name=".PairService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="adb_wireless_pairing" />
+        </service>
 
         <!-- Shizuku -->
         <provider

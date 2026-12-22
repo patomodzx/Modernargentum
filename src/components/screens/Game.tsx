@@ -7,7 +7,6 @@ import {
 import { useStore, targetFps } from "../../lib/store";
 import { EXPERT_PRESETS, FEATURES, FF_SPECIAL, GAMES, MACROS } from "../../data/data";
 import { Icon, Pill, Segmented, Slider, Toggle } from "../ui";
-import { GamePreview } from "../GamePreview";
 import { cn } from "../../utils/cn";
 import { native } from "../../lib/bridge";
 
@@ -332,14 +331,18 @@ export function GameDetail() {
 
         {/* Resolución y escala */}
         <SheetSection icon={<Monitor size={14} />} title="Resolución y escala">
-          <div className="overflow-hidden rounded-[24px] border border-line bg-card">
-            <div className="relative h-48">
-              <GamePreview scale={scale} seed={game.id.length} landscape />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-              <div className="absolute bottom-2.5 left-3 font-mono text-[11px] text-white/90">
-                {w}×{h} <span className="text-zinc-400">({Math.round(scale * 100)}% de {nw}×{nh})</span>
+            <div className="overflow-hidden rounded-[24px] border border-line bg-card">
+            <div className="border-b border-line bg-gradient-to-br from-violet/20 via-card to-card2 px-4 py-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-display text-[16px] font-700 text-white">Configuración del juego</div>
+                  <div className="mt-1 font-mono text-[11px] text-zinc-500">{game.pkg}</div>
+                </div>
+                <div className="rounded-2xl bg-mint/10 px-3 py-2 text-right">
+                  <div className="font-display text-[18px] font-700 text-mint">{w}×{h}</div>
+                  <div className="text-[10px] text-zinc-500">objetivo {est} FPS</div>
+                </div>
               </div>
-              <div className="absolute right-3 top-2.5 rounded-md bg-black/60 px-2 py-1 font-mono text-[10px] text-mint">≈ {est} FPS</div>
             </div>
             <div className="p-4">
               <p className="text-[12px] leading-snug text-zinc-500">

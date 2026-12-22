@@ -9,8 +9,6 @@ import { HomeScreen } from "./components/screens/Home";
 import { GameScreen, GameDetail } from "./components/screens/Game";
 import { SystemScreen } from "./components/screens/System";
 import { ModulesScreen } from "./components/screens/Modules";
-import { FloatingPanel } from "./components/FloatingPanel";
-import { GamePreview } from "./components/GamePreview";
 import { TerminalPanel, TerminalSheet } from "./components/Terminal";
 import { ShizukuModal } from "./components/ShizukuModal";
 import { SearchOverlay } from "./components/SearchOverlay";
@@ -89,41 +87,6 @@ function BottomNav() {
   );
 }
 
-function GameSession({ containerRef }: { containerRef: React.RefObject<HTMLDivElement | null> }) {
-  const { game, scale, setInGame, setGame, log } = useStore();
-  if (!game) return null;
-  const exit = () => {
-    log("cmd", "argentum session --end");
-    log("info", "Sesión terminada · ajustes restaurados");
-    setInGame(false);
-    setGame(null);
-  };
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 1.04 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 1.02 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute inset-0 z-40 overflow-hidden bg-black"
-    >
-      <GamePreview scale={scale} seed={game.id.length * 3} />
-      <div className="scanline pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-transparent via-white/[0.05] to-transparent" />
-      <div className="absolute inset-x-0 top-0 flex items-start justify-between bg-gradient-to-b from-black/75 to-transparent px-4 pb-8 pt-11">
-        <div>
-          <div className="font-display text-[16px] font-700 text-white">{game.name}</div>
-          <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-600 text-mint">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-mint" /> ARGENTUM activo · optimización aplicada
-          </div>
-        </div>
-        <button onClick={exit} className="rounded-full bg-white/10 px-4 py-2 text-[12px] font-700 text-white backdrop-blur transition active:scale-95">
-          Salir
-        </button>
-      </div>
-      <FloatingPanel containerRef={containerRef} />
-    </motion.div>
-  );
-}
-
 function Toast() {
   const { toast } = useStore();
   return (
@@ -191,9 +154,6 @@ function Phone() {
 
       {/* Detalle del juego */}
       <AnimatePresence>{game && !inGame && <GameDetail />}</AnimatePresence>
-
-      {/* Sesión de juego */}
-      <AnimatePresence>{inGame && <GameSession containerRef={phoneRef} />}</AnimatePresence>
 
       {/* Botón flotante IA */}
       {!inGame && (

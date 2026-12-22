@@ -23,12 +23,14 @@ import com.argentum.app.core.Notify;
 import com.argentum.app.core.Optimizer;
 import com.argentum.app.core.PrivilegeEngine;
 import com.argentum.app.core.ShizukuBridge;
+import com.argentum.app.core.ThemeEngine;
 import com.argentum.app.db.ArgentumDb;
 
 import java.util.List;
 
 public class MainActivity extends Activity {
     private LinearLayout content;
+    private String renderedTheme = "";
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -37,6 +39,7 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
         }
         if (!OnboardingActivity.done(this)) { Ui.open(this, OnboardingActivity.class); }
+        renderedTheme = ThemeEngine.themeId(this);
         content = Ui.screen(this, "Home");
         rebuild();
     }
@@ -44,6 +47,10 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         PrivilegeEngine.refresh();
+        if (!renderedTheme.equals(ThemeEngine.themeId(this))) {
+            renderedTheme = ThemeEngine.themeId(this);
+            content = Ui.screen(this, "Home");
+        }
         rebuild();
     }
 
@@ -51,12 +58,13 @@ public class MainActivity extends Activity {
         if (content == null) return;
         content.removeAllViews();
         int idx = 0;
+        ThemeEngine.Theme th = ThemeEngine.current(this);
 
         android.view.View heroSpace = Ui.heroSpace(this);
         content.addView(heroSpace);
         Ui.animateIn(heroSpace, idx++);
 
-        TextView sub = Ui.text(this, "Game · " + Lang.t(this, "Juegos y rendimiento") + " · " + Lang.label(this), 14, Ui.INK2, true);
+        TextView sub = Ui.text(this, "Game · " + Lang.t(this, "Juegos y rendimiento") + " · " + Lang.label(this), 13.5f, Ui.INK2, true);
         content.addView(sub);
         Ui.animateIn(sub, idx++);
 
@@ -74,16 +82,12 @@ public class MainActivity extends Activity {
         float temp = bat == null ? 35f : bat.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 350) / 10f;
 
         LinearLayout gauges = Ui.row(this);
-        android.view.View g1 = Ui.ringGauge(this, "Pantalla", Math.round(hz) + " Hz", hz / 144f, Ui.ACCENT2);
+        android.view.View g1 = Ui.ringGauge(this, "Pantalla", Math.round(hz) + " Hz", hz / 144f, th.accent2);
         android.view.View g2 = Ui.ringGauge(this, "RAM libre", String.format("%.1fG", availGb), availGb / totalGb, Ui.OK);
         android.view.View g3 = Ui.ringGauge(this, Lang.t(this, "Temperatura"), Math.round(temp) + "°C", Math.min(1f, (temp - 20f) / 30f), temp > 42 ? Ui.BAD : Ui.WARN);
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        g1.setLayoutParams(gp);
-        g2.setLayoutParams(gp);
-        g3.setLayoutParams(gp);
-        gauges.addView(g1);
-        gauges.addView(g2);
-        gauges.addView(g3);
+        g1.setLayoutParams(gp); g2.setLayoutParams(gp); g3.setLayoutParams(gp);
+        gauges.addView(g1); gauges.addView(g2); gauges.addView(g3);
         device.addView(gauges);
 
         for (String line : Optimizer.deviceInfo(this).split("\n")) device.addView(Ui.text(this, line, 12.5f, Ui.INK2, false));
@@ -93,7 +97,7 @@ public class MainActivity extends Activity {
         // Tarjeta glow: Shizuku / Alternativa AX Manager / ADB
         LinearLayout conn = Ui.glowCard(this);
         boolean priv = PrivilegeEngine.isPrivileged();
-        conn.addView(Ui.text(this, Lang.t(this, "Conexion") + " · AX Manager", 17, Ui.SOFT, true));
+        conn.addView(Ui.text(this, Lang.t(this, "Conexion") + " · AX Manager", 17, th.soft, true));
         conn.addView(Ui.text(this, PrivilegeEngine.backendLabel(this), 14.5f, priv ? Ui.OK : Ui.WARN, true));
         conn.addView(Ui.text(this, "Shizuku / Root / ARGENTUM ADB · Canal argentum_pairing", 12.5f, Ui.INK2, false));
         LinearLayout connBtns = Ui.row(this);
@@ -101,10 +105,8 @@ public class MainActivity extends Activity {
         android.widget.Button b2 = Ui.button(this, Lang.t(this, "Detalles de conexion"), false, v -> Ui.open(this, PairingActivity.class));
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         bp.setMargins(Ui.dp(this, 3), 0, Ui.dp(this, 3), 0);
-        b1.setLayoutParams(bp);
-        b2.setLayoutParams(bp);
-        connBtns.addView(b1);
-        connBtns.addView(b2);
+        b1.setLayoutParams(bp); b2.setLayoutParams(bp);
+        connBtns.addView(b1); connBtns.addView(b2);
         conn.addView(connBtns);
         if (priv) {
             conn.addView(Ui.button(this, "Auto-desbloquear permisos (AX)", false, v -> new Thread(() -> {
@@ -115,15 +117,28 @@ public class MainActivity extends Activity {
         content.addView(conn);
         Ui.animateIn(conn, idx++);
 
-        // Panel de borde + Hugo en vivo
-        LinearLayout hugoCard = Ui.card(this, Ui.ACCENT);
-        hugoCard.addView(Ui.text(this, "Hugo · " + Lang.t(this, "Panel de borde"), 16.5f, Ui.SOFT, true));
+        // Tarjeta Personalizacion Glass / Iconos / Fondos + Album / Plantillas
+        LinearLayout studio = Ui.card(this, th.accent2);
+        studio.addView(Ui.text(this, "Glass Studio · Personaliza tu telefono", 16.5f, th.soft, true));
+        studio.addView(Ui.text(this, "Tema: " + th.name + " · Iconos: " + ThemeEngine.iconStyle(this) + " · FX: " + ThemeEngine.launchFx(this), 12.5f, Ui.INK2, false));
+        LinearLayout stRow = Ui.row(this);
+        android.widget.Button sb1 = Ui.button(this, "Glass · Iconos · Fondos", true, v -> Ui.open(this, PersonalizeActivity.class));
+        android.widget.Button sb2 = Ui.button(this, "Album & Plantillas", false, v -> Ui.open(this, AlbumActivity.class));
+        sb1.setLayoutParams(bp); sb2.setLayoutParams(bp);
+        stRow.addView(sb1); stRow.addView(sb2);
+        studio.addView(stRow);
+        content.addView(studio);
+        Ui.animateIn(studio, idx++);
+
+        // Panel de borde + Pildora FPS + Hugo en vivo
+        LinearLayout hugoCard = Ui.card(this, th.accent);
+        hugoCard.addView(Ui.text(this, "Hugo · " + Lang.t(this, "Panel de borde"), 16.5f, th.soft, true));
         hugoCard.addView(Ui.switchLine(this, Lang.t(this, "Panel de borde"), Lang.t(this, "Desliza desde el borde"), HugoService.enabled(this), (btn, on) -> {
             HugoService.setEnabled(this, on);
             if (on) {
                 if (HugoService.canDraw(this)) {
                     HugoService.start(this);
-                    Ui.toast(this, "Barra de borde activada en el extremo");
+                    Ui.toast(this, "Panel de borde activado");
                 } else {
                     Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION);
                     i.setData(android.net.Uri.parse("package:" + getPackageName()));
@@ -132,6 +147,10 @@ public class MainActivity extends Activity {
             } else {
                 HugoService.stop(this);
             }
+        }));
+        hugoCard.addView(Ui.switchLine(this, "Pildora FPS flotante", "Contador arrastrable con temp y tiempo de partida", HugoService.pillEnabled(this), (btn, on) -> {
+            HugoService.setPillEnabled(this, on);
+            if (HugoService.enabled(this) && HugoService.canDraw(this)) HugoService.start(this);
         }));
         hugoCard.addView(Ui.switchLine(this, Lang.t(this, "Vigilancia en vivo"), Lang.t(this, "Hugo ajusta tu juego en vivo"), HugoService.monitoring(this), (btn, on) -> {
             HugoService.setMonitoring(this, on);
@@ -193,9 +212,9 @@ public class MainActivity extends Activity {
         LinearLayout pr = Ui.row(this);
         for (int i = 0; i < names.length; i++) {
             final int pIdx = i;
-            TextView t = Ui.text(this, names[i], 14, Ui.SOFT, true);
+            TextView t = Ui.text(this, names[i], 14, th.soft, true);
             t.setGravity(android.view.Gravity.CENTER);
-            t.setBackground(Ui.round(Ui.FAINT, 8));
+            t.setBackground(Ui.round(th.surfaceGlass, 8));
             t.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
             LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             pp.setMargins(Ui.dp(this, 3), 0, Ui.dp(this, 3), 0);
@@ -220,10 +239,10 @@ public class MainActivity extends Activity {
             String log = Optimizer.restore(MainActivity.this);
             runOnUiThread(() -> show("Sistema restaurado", log));
         }).start()));
-        content.addView(Ui.button(this, Lang.t(this, "Notificacion de prueba"), false, v -> Notify.test(this)));
+        content.addView(Ui.button(this, "Modulos e IA Hugo", false, v -> Ui.open(this, ModulesActivity.class)));
         content.addView(Ui.button(this, Lang.t(this, "Ajustes y copia de seguridad"), false, v -> Ui.open(this, SettingsActivity.class)));
         content.addView(Ui.button(this, "Hugo · " + Lang.t(this, "Hablar con Hugo"), false, v -> show("Hugo", AiCopilot.recommend(this, games.isEmpty() ? "" : games.get(0).id))));
-        content.addView(Ui.text(this, "ARGENTUM 17.0.0 · Shizuku + AX Manager + Hugo", 12, Ui.INK3, false));
+        content.addView(Ui.text(this, "ARGENTUM 19.0.0 · Liquid Glass · AX Manager · Hugo", 12, Ui.INK3, false));
     }
 
     private void show(String title, String msg) {

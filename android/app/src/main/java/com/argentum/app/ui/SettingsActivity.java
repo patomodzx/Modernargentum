@@ -103,7 +103,7 @@ public class SettingsActivity extends Activity {
 
         content.addView(Ui.section(this, "Acerca de"));
         LinearLayout a = Ui.card(this);
-        a.addView(Ui.text(this, "ARGENTUM 18.0.0", 17, Ui.SOFT, true));
+        a.addView(Ui.text(this, "ARGENTUM 19.0.0", 17, Ui.SOFT, true));
         a.addView(Ui.body(this, "GameSpace con Shizuku + ADB, perfiles por juego, plugins, copiloto IA local y deteccion automatica. Compilable en AIDE PLUS o GitHub Actions."));
         content.addView(a);
     }

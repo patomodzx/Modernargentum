@@ -4,6 +4,7 @@ import com.argentum.app.core.AiCopilot;
 import com.argentum.app.core.HugoBrain;
 import com.argentum.app.core.Lang;
 import com.argentum.app.core.Optimizer;
+import com.argentum.app.core.ThemeEngine;
 import com.argentum.app.db.ArgentumDb;
 
 import org.junit.Test;
@@ -57,5 +58,14 @@ public class CoreLogicTest {
     public void langSupportsFifteenLanguagesPlusAuto() {
         assertEquals(16, Lang.LOCALES.length);
         assertEquals("auto", Lang.LOCALES[0][0]);
+    }
+
+    @Test
+    public void themeEngineHasGlassThemesIconsAndFilters() {
+        assertTrue(ThemeEngine.THEMES.length >= 6);
+        assertTrue(ThemeEngine.ICON_STYLES.length >= 5);
+        assertTrue(ThemeEngine.LAUNCH_FX.length >= 5);
+        assertTrue(ThemeEngine.LENS_FILTERS.length >= 5);
+        assertTrue(ThemeEngine.CROSSHAIR_COLORS.length >= 5);
     }
 }

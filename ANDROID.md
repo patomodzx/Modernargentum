@@ -85,3 +85,21 @@ Escalera verificada, cero fabricación, benchmark A/B, captura screencap, ping r
 - **Hibernación estilo Hail (`AxManager.suspendApp` con `pm suspend --user 0`) + logs de Terminal (`saveLogToFile`).**
 - **Canvas espacial animado (`Ui.heroSpace`) + iconos reales de apps instaladas (`Ui.gameIcon`).**
 - **Suite de verificación ejecutada:** `testDebugUnitTest` (5/5 OK), `lintDebug` (0 errores), `assembleDebug` + `assembleRelease` (`BUILD SUCCESSFUL`), `apksigner verify` OK.
+
+---
+
+# Versión 19.0.0 · Liquid Glass Studio + Flotantes X-Neo + Fix GitHub Actions
+
+## Fix del error de GitHub Actions (`sdkmanager` exit code 1)
+- `android-actions/setup-android@v3` intentaba instalar por defecto el paquete obsoleto `tools` (retirado por Google del repositorio SDK).
+- `.github/workflows/build-apk.yml` ahora usa **`android-actions/setup-android@v4`** con `packages: platform-tools platforms;android-35 build-tools;35.0.0`, y ejecuta `testDebugUnitTest lintDebug assembleDebug assembleRelease`.
+
+## Personalización Total (Fondos Cristalizados, Glass, Iconos)
+- **`ThemeEngine` + `PersonalizeActivity` (pestaña `Glass`):**
+  - 6 temas visualmente distintos: **Liquid Glass**, **Crystal Aurora**, **Neon Cyber**, **Cryo Ice**, **Diablo Crimson**, **AMOLED Obsidian**, con slider de transparencia Glass.
+  - 5 estilos de iconos: **Crystal Glass**, **Neon Ring**, **Cyber Hex**, **Minimal Pill**, **Original APK** aplicados a todos los juegos y previsualizados en vivo.
+  - **Generador de Fondos de Pantalla Cristalizados (`WallpaperManager.setBitmap`):** crea fondos con facetas de vidrio y orbes Aurora y los aplica a Pantalla de Inicio, Bloqueo o Ambos + acento Material You vía Shizuku/ADB.
+- **Animaciones al abrir juegos (`LaunchFxActivity`):** Energy Cube, X-Neo Tunnel, Cryo Wave y Diablo Pulse a 60 FPS antes de abrir el juego real.
+- **Flotantes Gamer X-Neo (`HugoService`):** Píldora FPS flotante arrastrable con cronómetro, Filtro visual **Hunt Mode** (Eagle Eye, Night Vision, Cyberpunk, AMOLED Dimmer), Controles de Música (`Prev`/`Play-Pause`/`Next`), Modos **Eco / Balance / Cryo / Diablo**, y Mira flotante con forma/color/tamaño personalizables.
+- **Álbum y Plantillas (`AlbumActivity` + `AppTemplates`):** Galería de capturas `screencap` + Whitelist/Blacklist de apps al lanzar juegos.
+- **APK dentro del ZIP:** `ARGENTUM-v19.0.0.apk` y `ARGENTUM-v19.0.0-release.apk` están tanto en la raíz del ZIP como en `public/downloads/`.

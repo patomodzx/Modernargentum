@@ -7,9 +7,10 @@ import android.content.SharedPreferences;
 import android.widget.Toast;
 
 import com.argentum.app.db.ArgentumDb;
+import com.argentum.app.ui.LaunchFxActivity;
 import com.argentum.app.ui.PlayActivity;
 
-/** Abre el juego real instalado despues de aplicar su perfil. Nunca abre un HTML. */
+/** Abre el juego real instalado despues de aplicar su perfil, plantillas y animacion gamer. Nunca abre un HTML. */
 public final class Launcher {
     private static final String PREF = "argentum_active";
 
@@ -22,15 +23,35 @@ public final class Launcher {
         ArgentumDb db = ArgentumDb.get(a);
         ArgentumDb.Game g = db.game(gameId);
         if (g == null) { Toast.makeText(a, "Juego no encontrado", Toast.LENGTH_SHORT).show(); return; }
-        Intent i = a.getPackageManager().getLaunchIntentForPackage(g.pkg);
-        if (i == null) {
+        Intent launchIntent = a.getPackageManager().getLaunchIntentForPackage(g.pkg);
+        if (launchIntent == null) {
             Toast.makeText(a, g.name + " no esta instalado: abriendo la arena de practica", Toast.LENGTH_LONG).show();
-            Intent arena = new Intent(a, PlayActivity.class); arena.putExtra("game", gameId); a.startActivity(arena);
+            Intent arena = new Intent(a, PlayActivity.class);
+            arena.putExtra("game", gameId);
+            a.startActivity(arena);
             return;
         }
+        String fx = ThemeEngine.launchFx(a);
+        if (!"none".equals(fx)) {
+            Intent fxIntent = new Intent(a, LaunchFxActivity.class);
+            fxIntent.putExtra("game", gameId);
+            a.startActivity(fxIntent);
+            a.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            return;
+        }
+        launchDirect(a, gameId);
+    }
+
+    public static void launchDirect(Activity a, String gameId) {
+        ArgentumDb db = ArgentumDb.get(a);
+        ArgentumDb.Game g = db.game(gameId);
+        if (g == null) return;
+        Intent i = a.getPackageManager().getLaunchIntentForPackage(g.pkg);
+        if (i == null) return;
         final ArgentumDb.Config cfg = AiCopilot.runtime(a, gameId);
         a.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString("game", gameId).apply();
         new Thread(() -> {
+            AppTemplates.applyBeforeGame(a, g.pkg);
             String log = Optimizer.applyProfile(a, cfg);
             a.runOnUiThread(() -> Toast.makeText(a, g.name + ": " + log.split("\n")[0], Toast.LENGTH_SHORT).show());
         }).start();

@@ -8,8 +8,11 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -19,6 +22,8 @@ import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
@@ -26,8 +31,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.argentum.app.core.Lang;
+import com.argentum.app.core.ThemeEngine;
 
-/** UI programatica nativa con animaciones reales, ripple tactil, tarjetas con borde neón y cero XML. */
+/** UI programatica Liquid Glass / Cristal con temas dinamicos, iconos personalizados y animaciones nativas. */
 public final class Ui {
     public static final int BG = Color.parseColor("#08080D");
     public static final int SURFACE = Color.parseColor("#14141C");
@@ -59,7 +65,7 @@ public final class Ui {
     public static GradientDrawable cardDrawable(Context c, int bgColor, int strokeColor) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(bgColor);
-        d.setCornerRadius(dp(c, 18));
+        d.setCornerRadius(dp(c, 20));
         d.setStroke(dp(c, 1), strokeColor);
         return d;
     }
@@ -74,14 +80,14 @@ public final class Ui {
         v.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setStartDelay(Math.min(index, 8) * 38L)
+                .setStartDelay(Math.min(index, 8) * 36L)
                 .setDuration(320L)
                 .setInterpolator(new DecelerateInterpolator(1.6f))
                 .start();
     }
 
     public static void pulse(View v) {
-        v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(80)
+        v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(75)
                 .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(180).setInterpolator(new OvershootInterpolator(1.5f)).start())
                 .start();
     }
@@ -94,13 +100,23 @@ public final class Ui {
     }
 
     public static LinearLayout card(Context c) {
-        return card(c, LINE);
+        ThemeEngine.Theme th = ThemeEngine.current(c);
+        int alpha = Math.round(ThemeEngine.glassAlpha(c) * 2.55f);
+        int glass = Color.argb(alpha, Color.red(th.surface), Color.green(th.surface), Color.blue(th.surface));
+        return card(c, glass, th.stroke);
     }
 
     public static LinearLayout card(Context c, int borderColor) {
+        ThemeEngine.Theme th = ThemeEngine.current(c);
+        int alpha = Math.round(ThemeEngine.glassAlpha(c) * 2.55f);
+        int glass = Color.argb(alpha, Color.red(th.surface), Color.green(th.surface), Color.blue(th.surface));
+        return card(c, glass, borderColor);
+    }
+
+    public static LinearLayout card(Context c, int bgColor, int borderColor) {
         LinearLayout l = column(c, 16);
-        l.setBackground(cardDrawable(c, SURFACE, borderColor));
-        l.setElevation(dp(c, 2));
+        l.setBackground(cardDrawable(c, bgColor, borderColor));
+        l.setElevation(dp(c, 3));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         p.setMargins(0, dp(c, 6), 0, dp(c, 6));
         l.setLayoutParams(p);
@@ -108,13 +124,14 @@ public final class Ui {
     }
 
     public static LinearLayout glowCard(Context c) {
+        ThemeEngine.Theme th = ThemeEngine.current(c);
         LinearLayout l = column(c, 16);
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#2A1B4B"), Color.parseColor("#161422")});
-        d.setCornerRadius(dp(c, 20));
-        d.setStroke(dp(c, 1), ACCENT2);
+                new int[]{th.surfaceGlass, th.surface});
+        d.setCornerRadius(dp(c, 22));
+        d.setStroke(dp(c, 1), th.accent2);
         l.setBackground(d);
-        l.setElevation(dp(c, 5));
+        l.setElevation(dp(c, 6));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         p.setMargins(0, dp(c, 6), 0, dp(c, 8));
         l.setLayoutParams(p);
@@ -131,7 +148,8 @@ public final class Ui {
     }
 
     public static TextView section(Context c, String s) {
-        TextView t = text(c, s, 17, SOFT, true);
+        ThemeEngine.Theme th = ThemeEngine.current(c);
+        TextView t = text(c, s, 17, th.soft, true);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         p.setMargins(0, dp(c, 20), 0, dp(c, 8));
         t.setLayoutParams(p);
@@ -145,6 +163,7 @@ public final class Ui {
     }
 
     public static Button button(Context c, String label, boolean primary, View.OnClickListener click) {
+        ThemeEngine.Theme th = ThemeEngine.current(c);
         Button b = new Button(c);
         b.setText(label);
         b.setTextColor(INK);
@@ -152,9 +171,9 @@ public final class Ui {
         b.setTextSize(14.5f);
         b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                primary ? new int[]{ACCENT, ACCENT2} : new int[]{SURFACE2, SURFACE2});
+                primary ? new int[]{th.accent, th.accent2} : new int[]{th.surfaceGlass, SURFACE2});
         d.setCornerRadius(dp(c, 26));
-        if (!primary) d.setStroke(dp(c, 1), LINE);
+        if (!primary) d.setStroke(dp(c, 1), th.stroke);
         b.setBackground(ripple(Color.parseColor("#44FFFFFF"), d));
         b.setPadding(dp(c, 14), dp(c, 8), dp(c, 14), dp(c, 8));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -209,77 +228,79 @@ public final class Ui {
         return l;
     }
 
-    /** Medidor circular animado de Canvas (Hz, FPS, RAM, Temp). */
     public static View ringGauge(Context c, String label, String value, float pct, int color) {
         return new RingGaugeView(c, label, value, pct, color);
     }
 
-    /** Planeta purpura animado en Canvas nativo (estilo espacial ARGENTUM, 0 imagenes). */
     public static View heroSpace(Context c) {
         return new HeroSpaceView(c);
     }
 
-    /** Icono real del juego instalado (PackageManager) o insignia con inicial. */
+    /** Icono del juego con estilo personalizable: Crystal Glass, Neon Ring, Cyber Hex, Minimal Pill o Original. */
     public static View gameIcon(Context c, String pkg, String name, String colorHex) {
-        int size = dp(c, 42);
-        try {
-            Drawable icon = c.getPackageManager().getApplicationIcon(pkg);
-            android.widget.ImageView iv = new android.widget.ImageView(c);
-            iv.setImageDrawable(icon);
-            iv.setLayoutParams(new LinearLayout.LayoutParams(size, size));
-            return iv;
-        } catch (Throwable ignored) {}
-        TextView badge = text(c, name != null && !name.isEmpty() ? name.substring(0, 1).toUpperCase() : "G", 18, INK, true);
-        badge.setGravity(Gravity.CENTER);
-        int bg = ACCENT;
-        try { if (colorHex != null && !colorHex.isEmpty()) bg = Color.parseColor(colorHex); } catch (Throwable ignored) {}
-        badge.setBackground(round(bg, 10));
-        badge.setLayoutParams(new LinearLayout.LayoutParams(size, size));
-        return badge;
+        return gameIconWithStyle(c, pkg, name, colorHex, ThemeEngine.iconStyle(c));
     }
 
-    private static final class HeroSpaceView extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private float phase = 0f;
-        HeroSpaceView(Context c) {
-            super(c);
-            setMinimumHeight(dp(c, 88));
-            android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, (float) (Math.PI * 2));
-            va.setDuration(4200);
-            va.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-            va.addUpdateListener(a -> { phase = (float) a.getAnimatedValue(); invalidate(); });
-            va.start();
+    public static View gameIconWithStyle(Context c, String pkg, String name, String colorHex, String style) {
+        int size = dp(c, 46);
+        ThemeEngine.Theme th = ThemeEngine.current(c);
+        FrameLayout frame = new FrameLayout(c);
+        frame.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+
+        int pad = dp(c, 4);
+        if ("crystal".equals(style)) {
+            GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    new int[]{Color.argb(120, 255, 255, 255), th.surfaceGlass});
+            bg.setCornerRadius(dp(c, 14));
+            bg.setStroke(dp(c, 1), th.soft);
+            frame.setBackground(bg);
+        } else if ("neon_ring".equals(style)) {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setShape(GradientDrawable.OVAL);
+            bg.setColor(th.surface);
+            bg.setStroke(dp(c, 2), th.accent2);
+            frame.setBackground(bg);
+            pad = dp(c, 6);
+        } else if ("cyber_hex".equals(style)) {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(c, 6));
+            bg.setColor(th.surfaceGlass);
+            bg.setStroke(dp(c, 2), th.accent);
+            frame.setBackground(bg);
+        } else if ("minimal".equals(style)) {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(c, 22));
+            bg.setColor(SURFACE2);
+            bg.setStroke(dp(c, 1), Color.argb(60, 255, 255, 255));
+            frame.setBackground(bg);
+            pad = dp(c, 5);
+        } else {
+            pad = 0;
         }
-        @Override protected void onDraw(Canvas cv) {
-            int w = getWidth(), h = getHeight();
-            float cx = w - dp(getContext(), 48), cy = h / 2f + (float) Math.sin(phase) * dp(getContext(), 4);
-            float r = dp(getContext(), 24);
-            p.setStyle(Paint.Style.FILL);
-            for (int i = 0; i < 16; i++) {
-                float sx = ((i * 89 + 17) % Math.max(1, w));
-                float sy = ((i * 53 + 11) % Math.max(1, h));
-                p.setColor(INK);
-                p.setAlpha(60 + (int) (130 * Math.abs(Math.sin(phase + i))));
-                cv.drawCircle(sx, sy, dp(getContext(), 1) + (i % 2), p);
-            }
-            p.setAlpha(70); p.setColor(ACCENT2); cv.drawCircle(cx, cy, r * 1.45f, p);
-            p.setAlpha(255); p.setColor(ACCENT); cv.drawCircle(cx, cy, r, p);
-            p.setAlpha(90); p.setColor(SOFT); cv.drawCircle(cx - r * 0.25f, cy - r * 0.25f, r * 0.55f, p);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(dp(getContext(), 2));
-            p.setAlpha(220); p.setColor(SOFT);
-            RectF ring = new RectF(cx - r * 1.65f, cy - r * 0.38f, cx + r * 1.65f, cy + r * 0.38f);
-            cv.save(); cv.rotate(-18, cx, cy); cv.drawOval(ring, p); cv.restore();
-            p.setStyle(Paint.Style.FILL);
-            p.setAlpha(255);
-            p.setColor(INK);
-            p.setTypeface(Typeface.DEFAULT_BOLD);
-            p.setTextSize(dp(getContext(), 26));
-            cv.drawText("ARGENTUM", dp(getContext(), 2), h / 2f + dp(getContext(), 4), p);
-            p.setColor(SOFT);
-            p.setTextSize(dp(getContext(), 13));
-            cv.drawText("v18.0.0 · GameSpace & AX Engine", dp(getContext(), 2), h / 2f + dp(getContext(), 23), p);
+
+        View inner = null;
+        try {
+            Drawable icon = c.getPackageManager().getApplicationIcon(pkg);
+            ImageView iv = new ImageView(c);
+            iv.setImageDrawable(icon);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            inner = iv;
+        } catch (Throwable ignored) {}
+
+        if (inner == null) {
+            TextView badge = text(c, name != null && !name.isEmpty() ? name.substring(0, 1).toUpperCase() : "G", 17, INK, true);
+            badge.setGravity(Gravity.CENTER);
+            int bg = th.accent;
+            try { if (colorHex != null && !colorHex.isEmpty()) bg = Color.parseColor(colorHex); } catch (Throwable ignored) {}
+            GradientDrawable gd = round(bg, "neon_ring".equals(style) ? 24 : 9);
+            badge.setBackground(gd);
+            inner = badge;
         }
+
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        ip.setMargins(pad, pad, pad, pad);
+        frame.addView(inner, ip);
+        return frame;
     }
 
     private static final class RingGaugeView extends View {
@@ -300,10 +321,7 @@ public final class Ui {
             android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, this.targetPct);
             va.setDuration(750);
             va.setInterpolator(new DecelerateInterpolator());
-            va.addUpdateListener(a -> {
-                currentPct = (float) a.getAnimatedValue();
-                invalidate();
-            });
+            va.addUpdateListener(a -> { currentPct = (float) a.getAnimatedValue(); invalidate(); });
             va.start();
         }
 
@@ -334,6 +352,78 @@ public final class Ui {
         }
     }
 
+    private static final class HeroSpaceView extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float phase = 0f;
+        private final ThemeEngine.Theme th;
+        HeroSpaceView(Context c) {
+            super(c);
+            th = ThemeEngine.current(c);
+            setMinimumHeight(dp(c, 92));
+            android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, (float) (Math.PI * 2));
+            va.setDuration(4200);
+            va.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            va.addUpdateListener(a -> { phase = (float) a.getAnimatedValue(); invalidate(); });
+            va.start();
+        }
+        @Override protected void onDraw(Canvas cv) {
+            int w = getWidth(), h = getHeight();
+            float cx = w - dp(getContext(), 48), cy = h / 2f + (float) Math.sin(phase) * dp(getContext(), 4);
+            float r = dp(getContext(), 24);
+            p.setStyle(Paint.Style.FILL);
+            for (int i = 0; i < 18; i++) {
+                float sx = ((i * 89 + 17) % Math.max(1, w));
+                float sy = ((i * 53 + 11) % Math.max(1, h));
+                p.setColor(INK);
+                p.setAlpha(60 + (int) (130 * Math.abs(Math.sin(phase + i))));
+                cv.drawCircle(sx, sy, dp(getContext(), 1) + (i % 2), p);
+            }
+            p.setAlpha(75); p.setColor(th.accent2); cv.drawCircle(cx, cy, r * 1.48f, p);
+            p.setAlpha(255); p.setColor(th.accent); cv.drawCircle(cx, cy, r, p);
+            p.setAlpha(95); p.setColor(th.soft); cv.drawCircle(cx - r * 0.25f, cy - r * 0.25f, r * 0.55f, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(dp(getContext(), 2));
+            p.setAlpha(225); p.setColor(th.soft);
+            RectF ring = new RectF(cx - r * 1.65f, cy - r * 0.38f, cx + r * 1.65f, cy + r * 0.38f);
+            cv.save(); cv.rotate(-18, cx, cy); cv.drawOval(ring, p); cv.restore();
+            p.setStyle(Paint.Style.FILL);
+            p.setAlpha(255);
+            p.setColor(INK);
+            p.setTypeface(Typeface.DEFAULT_BOLD);
+            p.setTextSize(dp(getContext(), 26));
+            cv.drawText("ARGENTUM", dp(getContext(), 2), h / 2f + dp(getContext(), 4), p);
+            p.setColor(th.soft);
+            p.setTextSize(dp(getContext(), 12));
+            cv.drawText("v19.0.0 · " + th.name + " · AX & Hugo", dp(getContext(), 2), h / 2f + dp(getContext(), 23), p);
+        }
+    }
+
+    /** Fondo animado de cristales / Liquid Glass detras del contenido de toda la app. */
+    private static final class CrystalCanvasBg extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final ThemeEngine.Theme th;
+        CrystalCanvasBg(Context c) {
+            super(c);
+            th = ThemeEngine.current(c);
+        }
+        @Override protected void onDraw(Canvas cv) {
+            int w = getWidth(), h = getHeight();
+            p.setShader(new LinearGradient(0, 0, w, h, th.bgTop, th.bgBottom, Shader.TileMode.CLAMP));
+            cv.drawRect(0, 0, w, h, p);
+            p.setShader(null);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Color.argb(42, Color.red(th.accent), Color.green(th.accent), Color.blue(th.accent)));
+            cv.drawCircle(w * 0.85f, h * 0.14f, Math.min(w, h) * 0.38f, p);
+            p.setColor(Color.argb(30, Color.red(th.accent2), Color.green(th.accent2), Color.blue(th.accent2)));
+            cv.drawCircle(w * 0.12f, h * 0.72f, Math.min(w, h) * 0.44f, p);
+            // Facetas sutiles de vidrio esmerilado
+            Path shard = new Path();
+            shard.moveTo(w * 0.6f, 0); shard.lineTo(w, h * 0.25f); shard.lineTo(w * 0.72f, h * 0.42f); shard.close();
+            p.setColor(Color.argb(12, 255, 255, 255));
+            cv.drawPath(shard, p);
+        }
+    }
+
     public static void toast(Context c, String s) { Toast.makeText(c, s, Toast.LENGTH_SHORT).show(); }
 
     public static void open(Activity a, Class<?> cls) {
@@ -355,11 +445,13 @@ public final class Ui {
                 .setNegativeButton(Lang.t(c, "Cancelar"), null).show();
     }
 
-    /** Estructura comun: ScrollView con LayoutTransition + barra inferior de 5 pestañas. */
+    /** Estructura comun con fondo Liquid Glass / Cristal + ScrollView + barra inferior de 5 pestañas. */
     public static LinearLayout screen(Activity a, String current) {
+        FrameLayout frame = new FrameLayout(a);
+        frame.addView(new CrystalCanvasBg(a), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
         LinearLayout root = new LinearLayout(a);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(BG);
         ScrollView scroll = new ScrollView(a);
         scroll.setFillViewport(true);
         LinearLayout content = column(a, 16);
@@ -368,28 +460,37 @@ public final class Ui {
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
         root.addView(scroll, sp);
         root.addView(nav(a, current));
-        a.setContentView(root);
+        frame.addView(root, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        a.setContentView(frame);
         return content;
     }
 
     public static LinearLayout nav(Activity a, String current) {
+        ThemeEngine.Theme th = ThemeEngine.current(a);
         LinearLayout bar = row(a);
-        bar.setBackgroundColor(SURFACE);
-        bar.setElevation(dp(a, 8));
+        GradientDrawable navBg = new GradientDrawable();
+        navBg.setColor(th.surface);
+        navBg.setStroke(dp(a, 1), th.stroke);
+        bar.setBackground(navBg);
+        bar.setElevation(dp(a, 10));
         bar.setPadding(dp(a, 6), dp(a, 8), dp(a, 6), dp(a, 12));
-        String[] keys = {"Home", "Game", "AX", "System", "Modules"};
-        String[] labels = {"Home", Lang.t(a, "Juegos"), "AX", "System", "Modules"};
-        Class<?>[] targets = {MainActivity.class, GameListActivity.class, AxManagerActivity.class, SystemActivity.class, ModulesActivity.class};
+        String[] keys = {"Home", "Game", "AX", "Style", "System"};
+        String[] labels = {"Home", Lang.t(a, "Juegos"), "AX", "Glass", "System"};
+        Class<?>[] targets = {MainActivity.class, GameListActivity.class, AxManagerActivity.class, PersonalizeActivity.class, SystemActivity.class};
         for (int i = 0; i < keys.length; i++) {
             final Class<?> target = targets[i];
             final int idx = i;
             boolean active = keys[idx].equals(current);
             LinearLayout tab = column(a, 0);
             tab.setGravity(Gravity.CENTER);
-            TextView t = text(a, labels[idx], 12.5f, active ? SOFT : INK3, active);
+            TextView t = text(a, labels[idx], 12.5f, active ? th.soft : INK3, active);
             t.setGravity(Gravity.CENTER);
-            t.setPadding(dp(a, 4), dp(a, 6), dp(a, 4), dp(a, 4));
-            if (active) t.setBackground(round(FAINT, 10));
+            t.setPadding(dp(a, 4), dp(a, 7), dp(a, 4), dp(a, 5));
+            if (active) {
+                GradientDrawable pill = round(th.surfaceGlass, 10);
+                pill.setStroke(dp(a, 1), th.accent2);
+                t.setBackground(pill);
+            }
             tab.addView(t);
             tab.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             tab.setOnClickListener(v -> {

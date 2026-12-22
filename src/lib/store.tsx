@@ -122,6 +122,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const pkgs = native.installedGames();
       setInstalledPkgs(pkgs);
       if (native.isReady()) setShizuku("on");
+      const timer = setInterval(() => {
+        setShizuku(native.isReady() ? "on" : "off");
+      }, 1500);
+      return () => clearInterval(timer);
     }
   }, []);
   const [aiStats, setAiStats] = useState({ games: 3, matches: 12, drops: 4, cuts: 2 });
@@ -253,8 +257,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         cfg.ids.forEach((id) => (next[id] = true));
         return next;
       });
-      log("cmd", `argentum profile --set ${p}`);
-      log("ok", `Perfil ${p} aplicado · escala ${(cfg.scale * 100).toFixed(0)}% · objetivo ${cfg.fps} FPS`);
+      if (native.available) {
+        if (!native.isReady()) {
+          log("warn", `Perfil ${p}: conecta Shizuku o ADB antes de aplicarlo`);
+          showToast("Conecta Shizuku o ADB primero");
+          return;
+        }
+        const results = cfg.ids.map((id) => native.applyFeature(id, true));
+        const failed = results.find((r) => r.startsWith("ERR:"));
+        if (failed) log("warn", `Perfil ${p}: ${failed.slice(5).trim()}`);
+        else log("ok", `Perfil ${p} aplicado con ajustes Android reales`);
+      } else {
+        log("warn", "Los perfiles solo se pueden aplicar dentro de la APK Android");
+      }
       showToast(`Perfil ${p === "battery" ? "Battery" : p === "balance" ? "Balance" : "Maximum"} aplicado`);
     },
     [log, showToast]

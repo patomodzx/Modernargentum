@@ -1,0 +1,15 @@
+-keep class io.github.muntashirakon.** { *; }
+-keep class org.conscrypt.** { *; }
+-keep class android.sun.** { *; }
+-keep class sun.security.** { *; }
+-keep class rikka.shizuku.** { *; }
+-keep class moe.shizuku.** { *; }
+-keep class aidl.** { *; }
+-dontwarn io.github.muntashirakon.**
+-dontwarn org.conscrypt.**
+-dontwarn sun.security.**
+-dontwarn android.sun.**
+-dontwarn javax.**
+-dontwarn rikka.**
+-dontwarn moe.**
+-keep class com.modzx.argentum.PairingReceiver { *; }

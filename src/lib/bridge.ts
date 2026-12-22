@@ -1,0 +1,112 @@
+/**
+ * Puente nativo ARGENTUM (Android WebView).
+ * Cuando la app corre dentro de la APK, window.Argentum existe y
+ * los comandos se ejecutan de verdad vía Shizuku. En web, se simulan.
+ */
+
+export interface ArgentumBridge {
+  exec: (cmd: string) => string;
+  isReady: () => boolean;
+  requestShizuku: () => void;
+  openShizuku: () => void;
+  openDevOptions: () => void;
+  installedGames: () => string; // JSON: ["com.dts.freefireth", ...]
+  deviceInfo: () => string; // JSON: {gpu, model, android, cores, ram}
+  startBubble: () => void;
+  record: () => void;
+  screenshot: () => void;
+}
+
+declare global {
+  interface Window {
+    Argentum?: ArgentumBridge;
+  }
+}
+
+export const native = {
+  available: typeof window !== "undefined" && !!window.Argentum,
+
+  exec(cmd: string): string {
+    try {
+      return window.Argentum?.exec(cmd) ?? "";
+    } catch {
+      return "";
+    }
+  },
+
+  isReady(): boolean {
+    try {
+      return window.Argentum?.isReady() ?? false;
+    } catch {
+      return false;
+    }
+  },
+
+  requestShizuku() {
+    try {
+      window.Argentum?.requestShizuku();
+    } catch {
+      /* noop */
+    }
+  },
+
+  openShizuku() {
+    try {
+      window.Argentum?.openShizuku();
+    } catch {
+      /* noop */
+    }
+  },
+
+  openDevOptions() {
+    try {
+      window.Argentum?.openDevOptions();
+    } catch {
+      /* noop */
+    }
+  },
+
+  installedGames(): string[] {
+    try {
+      const raw = window.Argentum?.installedGames() ?? "[]";
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  },
+
+  deviceInfo(): { gpu: string; model: string; android: string; cores: number; ram: string } | null {
+    try {
+      const raw = window.Argentum?.deviceInfo();
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  },
+
+  startBubble() {
+    try {
+      window.Argentum?.startBubble();
+    } catch {
+      /* noop */
+    }
+  },
+
+  record() {
+    try {
+      window.Argentum?.record();
+    } catch {
+      /* noop */
+    }
+  },
+
+  screenshot() {
+    try {
+      window.Argentum?.screenshot();
+    } catch {
+      /* noop */
+    }
+  },
+};

@@ -31,7 +31,7 @@ export function FloatingPanel({ containerRef }: { containerRef: React.RefObject<
       const v = Math.max(12, Math.round(target + noise + dip));
       setFps(v);
       setHistory((h) => [...h.slice(-59), v]);
-    }, 480);
+    }, 1000);
     return () => clearInterval(id);
   }, [target]);
 
@@ -43,7 +43,7 @@ export function FloatingPanel({ containerRef }: { containerRef: React.RefObject<
         temp: Math.min(47, Math.max(34, s.temp + (Math.random() - 0.5) * 1.2)),
         ram: Math.min(92, Math.max(40, s.ram + (Math.random() - 0.5) * 3)),
       }));
-    }, 1400);
+    }, 2500);
     return () => clearInterval(id);
   }, []);
 

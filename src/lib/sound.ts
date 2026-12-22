@@ -4,7 +4,9 @@
  */
 
 let ctx: AudioContext | null = null;
-let muted = false;
+// Silenciado por defecto: la interfaz no debe reproducir tonos inesperados
+// dentro de un WebView ni competir con el audio del juego.
+let muted = true;
 
 export function setMuted(v: boolean) {
   muted = v;

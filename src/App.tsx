@@ -156,15 +156,6 @@ function Phone() {
   const { tab, game, inGame, bumpAi, setTerminalOpen, setAiOpen, shizuku, setShizuku, pushAiEvent } = useStore();
   const phoneRef = useRef<HTMLDivElement>(null);
 
-  // Al entrar: si no hay conexión Shizuku/ADB, pedir emparejamiento (código 5555)
-  useEffect(() => {
-    const t = setTimeout(() => {
-      if (shizuku === "off") setShizuku("connecting");
-    }, 4300); // tras el splash
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   useEffect(() => {
     if (!inGame) return;
     const id = setInterval(bumpAi, 9000);

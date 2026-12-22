@@ -177,6 +177,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         log("warn", `${f.title}: esta función todavía no tiene una implementación Android segura`);
         return;
       }
+      if (native.available) {
+        const result = native.applyFeature(id, v);
+        if (result.startsWith("ERR:")) {
+          setToggles((prev) => ({ ...prev, [id]: false }));
+          log("warn", `${f.title}: ${result.slice(5).trim()}`);
+          return;
+        }
+        log("ok", `${f.title} → ${v ? "activado" : "desactivado"} · ${result.slice(0, 100)}`);
+        setToggles((prev) => ({ ...prev, [id]: v }));
+        return;
+      }
       setToggles((prev) => ({ ...prev, [id]: v }));
       if (v) {
         log("cmd", f.cmd);
@@ -196,6 +207,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const unsupported = !!f && /^(argentum\b)|\/sys\/\.\.\./.test(f.cmd);
       if (unsupported) {
         log("warn", `${f.title}: no se activó porque el comando no existe en Android`);
+        return;
+      }
+      if (native.available) {
+        const result = native.applyFeature(id, next);
+        if (result.startsWith("ERR:")) {
+          log("warn", `${f.title}: ${result.slice(5).trim()}`);
+          return;
+        }
+        sfx.toggle(next);
+        setToggles((prev) => ({ ...prev, [id]: next }));
+        log("ok", `${f.title} → ${next ? "activado" : "desactivado"} · ${result.slice(0, 100)}`);
+        setProfile("custom");
         return;
       }
       sfx.toggle(next);

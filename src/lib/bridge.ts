@@ -13,6 +13,7 @@ export interface ArgentumBridge {
   openDevOptions: () => void;
   startPairing: () => void;
   reconnectAdb: () => void;
+  applyFeature: (id: string, enabled: boolean) => string;
   installedGames: () => string; // JSON: ["com.dts.freefireth", ...]
   launchPackage: (pkg: string) => boolean;
   restoreDisplay: () => string;
@@ -81,6 +82,10 @@ export const native = {
 
   reconnectAdb() {
     try { window.Argentum?.reconnectAdb(); } catch { /* noop */ }
+  },
+
+  applyFeature(id: string, enabled: boolean): string {
+    try { return window.Argentum?.applyFeature(id, enabled) ?? "ERR: puente no disponible"; } catch { return "ERR: no se pudo ejecutar"; }
   },
 
   launchPackage(pkg: string): boolean {

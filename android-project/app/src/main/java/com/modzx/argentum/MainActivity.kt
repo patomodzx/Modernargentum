@@ -134,6 +134,39 @@ class Bridge(private val activity: MainActivity) {
         Engine.io.execute { PairFlow.connectNow(activity.applicationContext, 12000) }
     }
 
+    /** Aplica únicamente funciones con implementación Android real y devuelve el resultado verificado. */
+    @JavascriptInterface
+    fun applyFeature(id: String, enabled: Boolean): String {
+        if (Engine.mode() == Mode.NONE) return "ERR: conecta Shizuku o ADB primero"
+        val catalogId = when (id) {
+            "anim-half", "light-system" -> "anim_fast"
+            "force-hz" -> "hz_max"
+            "no-auto-wifi" -> "wifi_scan_off"
+            "no-conn-test" -> null
+            "ram-clean" -> null
+            "clear-cache" -> null
+            "perf-mode", "low-power-off" -> id.replace("-", "_")
+            else -> id.takeIf { Catalog.tweaks.any { t -> t.id == it } }
+        }
+        val commands = when {
+            id == "no-conn-test" -> listOf("settings put global wifi_suspend_optimizations ${if (enabled) 0 else 1}")
+            id == "ram-clean" && enabled -> listOf("am kill-all")
+            id == "clear-cache" && enabled -> listOf("pm trim-caches 4G")
+            catalogId != null -> {
+                val tweak = Catalog.byId(catalogId)
+                if (enabled) tweak.on(Engine.displayHz()) else tweak.off(Engine.displayHz())
+            }
+            else -> return "ERR: esta función no tiene una implementación Android segura"
+        }
+        val output = ArrayList<String>()
+        for (command in commands) {
+            val result = Engine.exec(command)
+            if (!result.ok) return "ERR: $command → ${result.out.ifBlank { "Android rechazó el comando" }}"
+            output += result.out.ifBlank { "ok" }
+        }
+        return output.joinToString("; ")
+    }
+
     /** Devuelve los paquetes de juegos conocidos que están instalados. */
     @JavascriptInterface
     fun installedGames(): String {

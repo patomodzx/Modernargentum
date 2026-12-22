@@ -76,6 +76,12 @@ object Engine {
         listener?.invoke()
     }
 
+    fun displayHz(): Int = try {
+        @Suppress("DEPRECATION")
+        val d = (app.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay
+        if (Build.VERSION.SDK_INT >= 23) d.supportedModes.maxOf { it.refreshRate }.toInt().coerceIn(60, 360) else d.refreshRate.toInt()
+    } catch (_: Exception) { 60 }
+
     // ── ejecución ───────────────────────────────────────────────────
     fun exec(cmd: String, timeoutMs: Long = 9000): Cmd = try {
         when (mode()) {

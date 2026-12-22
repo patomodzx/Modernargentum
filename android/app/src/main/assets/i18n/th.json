@@ -83,13 +83,15 @@
  "Abrir Shizuku": "Open Shizuku",
  "Notificaciones": "Notifications",
  "Estado": "สถานะ",
- "Perfil": "Profile",
+ "Perfil": "โปรไฟล์",
  "Hugo ajusto tu juego en vivo": "Hugo tuned your game live",
  "Desliza desde el borde": "Swipe inward from the edge",
  "Cerrar": "ปิด",
- "Juegos": "Games",
+ "Juegos": "เกม",
  "Bateria": "Battery",
  "Rendimiento": "Performance",
  "Frio": "Cool",
- "_lang": "th"
+ "_lang": "th",
+ "Limpiar cache": "ล้างแคช",
+ "Sin privilegios (modo lectura)": "ไม่มีสิทธิ์"
 }

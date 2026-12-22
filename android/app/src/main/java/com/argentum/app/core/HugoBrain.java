@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Hugo: mide el juego en vivo y ajusta el sistema sin que el usuario salga de la partida. */
+/** Hugo: mide el juego en vivo (SurfaceFlinger, gfxinfo, thermals, CPU freqs) y ajusta sin salir de la partida. */
 public final class HugoBrain {
     private static final String PREF = "argentum_hugo";
     public static final String[] STEPS = {
@@ -29,7 +29,7 @@ public final class HugoBrain {
     };
 
     public static class Sample {
-        public float fps = Float.NaN, jank = Float.NaN, temp;
+        public float fps = Float.NaN, jank = Float.NaN, temp, cpuTemp = Float.NaN;
         public int ping = -1, battery = -1;
         public String source = "—", status = "", action = "";
     }
@@ -80,6 +80,31 @@ public final class HugoBrain {
         return m.find() ? Math.round(Float.parseFloat(m.group(1))) : -1;
     }
 
+    /** Lee la temperatura real de CPU/SoC desde /sys/class/thermal. */
+    public static float readCpuTemp() {
+        String raw = ShizukuBridge.exec("for z in /sys/class/thermal/thermal_zone*; do t=$(cat $z/type 2>/dev/null); v=$(cat $z/temp 2>/dev/null); echo \"$t:$v\"; done | grep -iE 'cpu|soc|tsens|mtktscpu' | head -n 5");
+        float hottest = Float.NaN;
+        for (String line : raw.split("\n")) {
+            int colon = line.indexOf(':');
+            if (colon <= 0) continue;
+            try {
+                float val = Float.parseFloat(line.substring(colon + 1).trim());
+                if (val > 1000) val /= 1000f;
+                else if (val > 200) val /= 10f;
+                if (val > 15 && val < 115 && (Float.isNaN(hottest) || val > hottest)) hottest = val;
+            } catch (NumberFormatException ignored) {}
+        }
+        return hottest;
+    }
+
+    /** Diagnostico termico y de frecuencias CPU para mostrar en System / Config. */
+    public static String thermalsReport() {
+        if (!ShizukuBridge.isReady()) return "Requiere Shizuku/ADB/Root para leer zonas termicas y frecuencias CPU.";
+        String therm = ShizukuBridge.exec("dumpsys thermalservice | grep -iE 'Status|Temperature\\{' | head -n 12");
+        String freq = ShizukuBridge.exec("cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq 2>/dev/null");
+        return "=== Zonas Termicas ===\n" + therm + "\n\n=== CPU0 Freq (kHz: actual / max) ===\n" + freq;
+    }
+
     public static Sample sample(Context c, String pkg) {
         Sample s = new Sample();
         Intent bat = c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
@@ -91,6 +116,7 @@ public final class HugoBrain {
         if (!ShizukuBridge.isReady()) { s.status = Lang.t(c, "Sin Shizuku"); return s; }
         s.fps = fps(c, pkg);
         s.jank = jankPercent(c, pkg);
+        s.cpuTemp = readCpuTemp();
         s.source = Float.isNaN(s.fps) ? "N/A" : "SurfaceFlinger/gfxinfo";
         s.status = Float.isNaN(s.fps) ? "N/A (sin datos del compositor)" : "OK";
         return s;
@@ -102,7 +128,8 @@ public final class HugoBrain {
         int step = pr.getInt("step", 0);
         long last = pr.getLong("lastApply", 0);
         long now = System.currentTimeMillis();
-        if (s.temp >= 44f && step > 0) {
+        float maxTemp = Float.isNaN(s.cpuTemp) ? s.temp : Math.max(s.temp, s.cpuTemp - 25f);
+        if ((s.temp >= 44f || maxTemp >= 44f) && step > 0) {
             pr.edit().putInt("step", 0).putInt("good", 0).apply();
             Optimizer.restore(c);
             String msg = "Hugo: 44 °C o mas, ajustes restaurados por seguridad termica";
@@ -115,6 +142,7 @@ public final class HugoBrain {
         }
         boolean lag = (!Float.isNaN(s.fps) && s.fps < 60f) || (!Float.isNaN(s.jank) && s.jank > 8f);
         if (lag && now - last > 8000 && step < STEPS.length) {
+            Optimizer.captureSnapshot(c);
             String cmd = STEPS[step].replace("%PKG%", pkg == null ? "" : pkg);
             String out = ShizukuBridge.exec(cmd);
             String verdict;
@@ -146,8 +174,9 @@ public final class HugoBrain {
     public static String statusText(Context c, Sample s) {
         String f = Float.isNaN(s.fps) ? "—" : String.valueOf(Math.round(s.fps));
         String j = Float.isNaN(s.jank) ? "—" : Math.round(s.jank) + "%";
-        return "Hugo · " + Lang.t(c, "FPS") + ": " + f + " · " + Lang.t(c, "1% low") + "/" + Lang.t(c, "Tirones") + ": " + j
-                + " · " + Lang.t(c, "Temperatura") + ": " + Math.round(s.temp) + "°C"
+        String cpu = Float.isNaN(s.cpuTemp) ? "" : " · CPU " + Math.round(s.cpuTemp) + "°C";
+        return "Hugo · " + Lang.t(c, "FPS") + ": " + f + " · " + Lang.t(c, "Tirones") + ": " + j
+                + " · " + Lang.t(c, "Temperatura") + ": " + Math.round(s.temp) + "°C" + cpu
                 + " · " + Lang.t(c, "Ping") + ": " + (s.ping < 0 ? "—" : s.ping + " ms");
     }
 }

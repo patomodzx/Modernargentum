@@ -62,6 +62,11 @@ public class PairingActivity extends Activity {
         code.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
         p.addView(code);
         p.addView(Ui.button(this, Lang.t(this,"Emparejar"), true, v -> run("Emparejamiento", () -> AdbWifi.pair(this, code.getText().toString().trim()))));
+        p.addView(Ui.button(this, "Notificacion interactiva (responder codigo)", false, v -> {
+            Notify.startPairingReplyPrompt(this);
+            Ui.toast(this, "Baja la barra de notificaciones cuando abras 'Emparejar con codigo'");
+            build();
+        }));
         p.addView(Ui.button(this, "Activar depuracion Wi-Fi", false, v -> run("Depuracion Wi-Fi", () -> AdbWifi.enable(this))));
         content.addView(p);
 

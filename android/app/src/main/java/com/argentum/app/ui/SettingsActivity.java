@@ -70,6 +70,7 @@ public class SettingsActivity extends Activity {
             else if (!on) com.argentum.app.core.HugoService.stop(this);
         }));
         edge.addView(Ui.switchLine(this, Lang.t(this,"Vigilancia en vivo"), "Hugo ajusta el juego sin salir de la partida", com.argentum.app.core.HugoService.monitoring(this), (b, on) -> com.argentum.app.core.HugoService.setMonitoring(this, on)));
+        edge.addView(Ui.switchLine(this, "Auto-iniciar al encender", "Restaura Hugo, Deteccion y ADB Wi-Fi tras reiniciar", com.argentum.app.core.BootReceiver.enabled(this), (b, on) -> com.argentum.app.core.BootReceiver.setEnabled(this, on)));
         edge.addView(Ui.button(this, Lang.t(this,"Permisos") + ": overlay", false, v -> {
             android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION);
             i.setData(android.net.Uri.parse("package:" + getPackageName())); startActivity(i);
@@ -102,7 +103,7 @@ public class SettingsActivity extends Activity {
 
         content.addView(Ui.section(this, "Acerca de"));
         LinearLayout a = Ui.card(this);
-        a.addView(Ui.text(this, "ARGENTUM 16.4.2", 17, Ui.SOFT, true));
+        a.addView(Ui.text(this, "ARGENTUM 18.0.0", 17, Ui.SOFT, true));
         a.addView(Ui.body(this, "GameSpace con Shizuku + ADB, perfiles por juego, plugins, copiloto IA local y deteccion automatica. Compilable en AIDE PLUS o GitHub Actions."));
         content.addView(a);
     }

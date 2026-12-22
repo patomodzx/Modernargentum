@@ -67,6 +67,7 @@ public class SystemActivity extends Activity {
         }));
         u.addView(Ui.button(this, "Acceso a estadisticas de uso", false, v -> startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))));
         u.addView(Ui.button(this, "Acceso a No molestar", false, v -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))));
+        u.addView(Ui.button(this, "Diagnostico termico y CPU", false, v -> run("Termales y CPU", com.argentum.app.core.HugoBrain::thermalsReport)));
         u.addView(Ui.button(this, "Notificacion de prueba", false, v -> Notify.test(this)));
         u.addView(Ui.button(this, "Ajustes y copia de seguridad", false, v -> Ui.open(this, SettingsActivity.class)));
         content.addView(u);

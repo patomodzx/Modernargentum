@@ -83,13 +83,15 @@
  "Abrir Shizuku": "Open Shizuku",
  "Notificaciones": "Notifications",
  "Estado": "상태",
- "Perfil": "Profile",
+ "Perfil": "프로필",
  "Hugo ajusto tu juego en vivo": "Hugo tuned your game live",
  "Desliza desde el borde": "Swipe inward from the edge",
  "Cerrar": "닫기",
- "Juegos": "Games",
+ "Juegos": "게임",
  "Bateria": "Battery",
  "Rendimiento": "Performance",
  "Frio": "Cool",
- "_lang": "ko"
+ "_lang": "ko",
+ "Limpiar cache": "캐시 정리",
+ "Sin privilegios (modo lectura)": "권한 없음"
 }

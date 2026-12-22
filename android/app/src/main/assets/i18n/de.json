@@ -83,13 +83,15 @@
  "Abrir Shizuku": "Open Shizuku",
  "Notificaciones": "Notifications",
  "Estado": "Status",
- "Perfil": "Profile",
+ "Perfil": "Profil",
  "Hugo ajusto tu juego en vivo": "Hugo tuned your game live",
  "Desliza desde el borde": "Swipe inward from the edge",
  "Cerrar": "Schließen",
- "Juegos": "Games",
+ "Juegos": "Spiele",
  "Bateria": "Battery",
  "Rendimiento": "Performance",
  "Frio": "Cool",
- "_lang": "de"
+ "_lang": "de",
+ "Limpiar cache": "Cache leeren",
+ "Sin privilegios (modo lectura)": "Ohne Privilegien"
 }

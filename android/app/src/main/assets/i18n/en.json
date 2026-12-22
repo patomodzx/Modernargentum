@@ -91,5 +91,7 @@
  "Bateria": "Battery",
  "Rendimiento": "Performance",
  "Frio": "Cool",
- "_lang": "en"
+ "_lang": "en",
+ "Limpiar cache": "Clean cache",
+ "Sin privilegios (modo lectura)": "Unprivileged (read-only)"
 }

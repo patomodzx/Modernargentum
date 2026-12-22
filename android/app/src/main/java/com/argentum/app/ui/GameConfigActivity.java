@@ -159,6 +159,8 @@ public class GameConfigActivity extends Activity {
         res.addView(chips(new String[]{Lang.t(this,"Predet."), "30", "45", "60", "90"}, new String[]{"0", "30", "45", "60", "90"}, String.valueOf(cfg.fpsCap), id -> save("fps_cap", Integer.parseInt(id))));
         res.addView(Ui.button(this, "Verificar ahora (adb devices)", false, v -> thread(() -> AdbWifi.verify(this), Lang.t(this,"Verificacion"))));
         res.addView(Ui.button(this, "Comparar A/B (benchmark real)", false, v -> thread(() -> Bench.run(this, gameId), "Comparativa A/B")));
+        res.addView(Ui.button(this, "Compilar juego (ART/DEX speed-profile)", false, v -> thread(() -> Optimizer.compileGameDex(this, game.pkg, false), "ART/DEX Compile")));
+        res.addView(Ui.button(this, "Termales y frecuencias CPU", false, v -> thread(com.argentum.app.core.HugoBrain::thermalsReport, "Diagnostico termico")));
         res.addView(Ui.button(this, "Reporte de sesion", false, v -> show("Reporte", db.report(gameId))));
         res.addView(Ui.button(this, "Aplicar perfil sin abrir el juego", false, v -> thread(() -> Optimizer.applyProfile(this, AiCopilot.runtime(this, gameId)), Lang.t(this,"Perfil aplicado"))));
         res.addView(Ui.button(this, "Reiniciar juego para aplicar", true, v -> thread(() -> {

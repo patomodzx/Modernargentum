@@ -19,7 +19,7 @@ public class ModulesActivity extends Activity {
         {"thermal_guard", "Termal Guard", "Baja efectos antes de que el telefono se caliente."},
         {"anim_half", "Animaciones 0.5x", "Interfaz del doble de rapida."},
         {"standby_clear", "Apps en standby", "Restringe apps en segundo plano al empezar la partida."},
-        {"dnd", Lang.t(this,"No molestar"), "Silencia avisos durante la partida."}
+        {"dnd", "No molestar", "Silencia avisos durante la partida."}
     };
     private LinearLayout content;
 

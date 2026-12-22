@@ -91,5 +91,7 @@
  "Bateria": "Bateria",
  "Rendimiento": "Rendimiento",
  "Frio": "Frio",
- "_lang": "es"
+ "_lang": "es",
+ "Limpiar cache": "Limpiar caché",
+ "Sin privilegios (modo lectura)": "Sin privilegios (modo lectura)"
 }

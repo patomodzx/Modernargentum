@@ -83,13 +83,15 @@
  "Abrir Shizuku": "Open Shizuku",
  "Notificaciones": "Notifications",
  "Estado": "Trạng thái",
- "Perfil": "Profile",
+ "Perfil": "Hồ sơ",
  "Hugo ajusto tu juego en vivo": "Hugo tuned your game live",
  "Desliza desde el borde": "Swipe inward from the edge",
  "Cerrar": "Đóng",
- "Juegos": "Games",
+ "Juegos": "Game",
  "Bateria": "Battery",
  "Rendimiento": "Performance",
  "Frio": "Cool",
- "_lang": "vi"
+ "_lang": "vi",
+ "Limpiar cache": "Dọn bộ nhớ đệm",
+ "Sin privilegios (modo lectura)": "Chế độ chỉ đọc"
 }

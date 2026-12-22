@@ -25,7 +25,7 @@ import java.util.List;
 
 /** Arena de practica nativa (Canvas). Mide FPS reales; Jugar abre el juego instalado. */
 public class PlayActivity extends Activity implements ArenaView.Listener {
-    private static final int ROUND_MS = 60000;
+    static final int ROUND_MS = 60000;
     private String gameId = "";
     private ArgentumDb.Config cfg;
     private String trial = null;
@@ -136,8 +136,8 @@ class ArenaView extends View {
         if (now - lastEmit > 250_000_000L) {
             lastEmit = now;
             listener.onFrame("FPS: " + Math.round(1f / Math.max(0.001f, dt)) + "  ·  Puntos: " + score + "  ·  Vidas: " + lives
-                    + "  ·  " + Math.max(0, Math.round((ROUND_MS - (System.currentTimeMillis() - start)) / 1000f)) + "s"
-                    + (undone ? "  ·  IA deshizo el cambio" : ""));
+                    + "  ·  " + Math.max(0, Math.round((PlayActivity.ROUND_MS - (System.currentTimeMillis() - start)) / 1000f)) + "s"
+                    + (undone ? "  ·  Hugo deshizo el cambio" : ""));
         }
         postInvalidateOnAnimation();
     }
@@ -171,7 +171,7 @@ class ArenaView extends View {
         List<Enemy> keepE = new ArrayList<>();
         for (Enemy e : enemies) { if (e.y > py) missed++; else keepE.add(e); }
         enemies.clear(); enemies.addAll(keepE);
-        if (missed > 0) { lives -= missed; if (lives <= 0) return finish(); }
+        if (missed > 0) { lives -= missed; if (lives <= 0) { finish(); return; } }
         List<Bullet> keepB = new ArrayList<>();
         for (Bullet b : bullets) {
             boolean hit = false;
@@ -198,7 +198,7 @@ class ArenaView extends View {
         if (baseline > 0 && fps < baseline * 0.85f && level < 3 && !undone) {
             level++; spawnRate = Math.max(0.5f, spawnRate * 0.8f);
         }
-        if (System.currentTimeMillis() - start >= ROUND_MS) finish();
+        if (System.currentTimeMillis() - start >= PlayActivity.ROUND_MS) finish();
     }
 
     private void finish() {

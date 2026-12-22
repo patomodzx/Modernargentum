@@ -83,13 +83,15 @@
  "Abrir Shizuku": "Open Shizuku",
  "Notificaciones": "Notifications",
  "Estado": "Durum",
- "Perfil": "Profile",
+ "Perfil": "Profil",
  "Hugo ajusto tu juego en vivo": "Hugo tuned your game live",
  "Desliza desde el borde": "Swipe inward from the edge",
  "Cerrar": "Kapat",
- "Juegos": "Games",
+ "Juegos": "Oyunlar",
  "Bateria": "Battery",
  "Rendimiento": "Performance",
  "Frio": "Cool",
- "_lang": "tr"
+ "_lang": "tr",
+ "Limpiar cache": "Önbelleği temizle",
+ "Sin privilegios (modo lectura)": "Yetkisiz mod"
 }

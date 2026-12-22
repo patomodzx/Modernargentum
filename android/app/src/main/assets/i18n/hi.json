@@ -83,13 +83,15 @@
  "Abrir Shizuku": "Open Shizuku",
  "Notificaciones": "Notifications",
  "Estado": "स्थिति",
- "Perfil": "Profile",
+ "Perfil": "प्रोफ़ाइल",
  "Hugo ajusto tu juego en vivo": "Hugo tuned your game live",
  "Desliza desde el borde": "Swipe inward from the edge",
  "Cerrar": "बंद करें",
- "Juegos": "Games",
+ "Juegos": "गेम",
  "Bateria": "Battery",
  "Rendimiento": "Performance",
  "Frio": "Cool",
- "_lang": "hi"
+ "_lang": "hi",
+ "Limpiar cache": "कैश साफ़ करें",
+ "Sin privilegios (modo lectura)": "सीमित मोड"
 }

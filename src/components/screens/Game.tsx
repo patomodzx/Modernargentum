@@ -9,6 +9,7 @@ import { EXPERT_PRESETS, FEATURES, FF_SPECIAL, GAMES, MACROS } from "../../data/
 import { Icon, Pill, Segmented, Slider, Toggle } from "../ui";
 import { GamePreview } from "../GamePreview";
 import { cn } from "../../utils/cn";
+import { native } from "../../lib/bridge";
 
 const CATS = [
   { id: "engine", name: "Games & engine", icon: Gamepad2, filter: (f: (typeof FEATURES)[0]) => f.section === "Motor de juego" },
@@ -19,7 +20,7 @@ const CATS = [
 ];
 
 export function GameScreen() {
-  const { setSearchOpen, setGame, installedPkgs, isNative } = useStore();
+  const { setSearchOpen, setGame, installedPkgs, isNative, log, showToast } = useStore();
   const [cat, setCat] = useState("engine");
   const active = CATS.find((c) => c.id === cat)!;
   const feats = useMemo(() => FEATURES.filter(active.filter), [active]);
@@ -28,7 +29,21 @@ export function GameScreen() {
   const visibleGames = useMemo(() => {
     if (isNative) {
       const installed = GAMES.filter((g) => installedPkgs.includes(g.pkg));
-      return installed.length > 0 ? installed : GAMES;
+      const known = new Set(installed.map((g) => g.pkg));
+      const otherInstalled = installedPkgs
+        .filter((pkg) => !known.has(pkg))
+        .map((pkg) => ({
+          id: pkg,
+          name: pkg.split(".").pop()?.replace(/[-_]/g, " ") || pkg,
+          pkg,
+          baseFps: 60,
+          resGain: 1,
+          grad: "from-zinc-600 via-zinc-700 to-zinc-900",
+          icon: "gamepad",
+          tag: "Aplicación instalada",
+          nativeRes: [1080, 2400] as [number, number],
+        }));
+      return [...installed, ...otherInstalled];
     }
     if (showCatalog) return GAMES;
     return GAMES.filter((g) => g.id === "ff" || g.id === "ffmax");
@@ -90,7 +105,7 @@ export function GameScreen() {
           <p className="text-[13.5px] font-600 leading-snug text-zinc-300">
             Toca para jugar · mantén para detalles
           </p>
-          <button className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-violet2/60 bg-violet/15 px-4 py-2 text-[13px] font-700 text-violet2 transition active:scale-95">
+            <button onClick={() => setShowCatalog(true)} className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-violet2/60 bg-violet/15 px-4 py-2 text-[13px] font-700 text-violet2 transition active:scale-95">
             <Plus size={15} /> Añadir
           </button>
         </div>
@@ -105,6 +120,24 @@ export function GameScreen() {
             className="mt-2 flex items-center gap-1.5 text-[11.5px] font-600 text-violet2 transition hover:gap-2.5"
           >
             {showCatalog ? "Ver solo mis juegos" : "Ver catálogo completo"} <ChevronRight size={13} className={cn("transition-transform", showCatalog && "rotate-90")} />
+          </button>
+        )}
+        {isNative && (
+          <button
+            onClick={() => {
+              if (!native.isReady()) {
+                showToast("Conecta Shizuku o ADB primero");
+                log("warn", "No se puede restaurar la pantalla sin una conexión autorizada");
+                return;
+              }
+              const out = native.restoreDisplay();
+              log("cmd", "wm size reset; wm density reset");
+              log("ok", out || "Resolución y DPI restaurados a los valores físicos del dispositivo");
+              showToast("Resolución y DPI restaurados");
+            }}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-amber/40 bg-amber/10 px-3 py-3 text-[12px] font-700 text-amber transition active:scale-[0.99]"
+          >
+            <Monitor size={15} /> Restaurar resolución y DPI
           </button>
         )}
         <div className="mt-4 grid grid-cols-3 gap-3">

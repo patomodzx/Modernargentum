@@ -92,7 +92,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<ProfileId | "custom">("balance");
   const [game, setGame] = useState<Game | null>(null);
   const [inGame, setInGame] = useState(false);
-  const [scale, setScale] = useState(0.7);
+  const [scale, setScale] = useState(1);
   const [fpsTarget, setFpsTarget] = useState(90);
   const [sensX, setSensX] = useState(3.14);
   const [sensY, setSensY] = useState(2.2);
@@ -248,14 +248,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setShizuku("connecting");
       return;
     }
-    const [nw, nh] = game.nativeRes;
-    const w = Math.round(nw * scale);
-    const h = Math.round(nh * scale);
-    log("cmd", `adb shell wm size ${w}x${h}`);
-    log("cmd", `argentum fps --target ${fpsTarget} --unlock`);
-    log("cmd", `argentum touch --x ${sensX.toFixed(2)} --y ${sensY.toFixed(2)} --universal`);
-    log("cmd", `argentum launch ${game.pkg} --fast`);
-    log("ok", `${game.name} optimizado · ${w}x${h} · objetivo ${fpsTarget} FPS`);
+    if (native.available && scale !== 1) {
+      const [nw, nh] = game.nativeRes;
+      const w = Math.round(nw * scale);
+      const h = Math.round(nh * scale);
+      const result = native.exec(`wm size ${w}x${h}`);
+      log("cmd", `wm size ${w}x${h}`);
+      if (result.startsWith("ERR")) log("warn", result);
+    }
+    if (native.available) {
+      const hz = Math.max(60, fpsTarget);
+      const result = native.exec(`settings put system peak_refresh_rate ${hz}.0; settings put system min_refresh_rate ${hz}.0`);
+      if (result.startsWith("ERR")) log("warn", result);
+    }
+    const launched = native.available ? native.launchPackage(game.pkg) : false;
+    if (!launched && native.available) {
+      log("warn", `No se pudo abrir ${game.pkg}; verifica que esté instalado`);
+      showToast("El juego no está instalado o no tiene lanzador");
+      return;
+    }
+    log("ok", `${game.name} preparado · objetivo ${fpsTarget} FPS`);
     showToast(`${game.name} listo para jugar`);
     sfx.launch();
     setInGame(true);

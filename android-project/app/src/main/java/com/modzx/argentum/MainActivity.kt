@@ -2,10 +2,13 @@ package com.modzx.argentum
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.app.ActivityManager
+import android.view.Display
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -51,6 +54,11 @@ class MainActivity : android.app.Activity() {
 
     internal fun launchPairingService() {
         try {
+            val notifications = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            if (Build.VERSION.SDK_INT >= 33 && !notifications.areNotificationsEnabled()) {
+                startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                return
+            }
             PairFlow.channel(this)
             val intent = Intent(this, PairService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
@@ -128,27 +136,56 @@ class Bridge(private val activity: MainActivity) {
     /** Devuelve los paquetes de juegos conocidos que están instalados. */
     @JavascriptInterface
     fun installedGames(): String {
-        val known = listOf(
-            "com.dts.freefireth",
-            "com.dts.freefiremax",
-            "com.activision.callofduty.shooter",
-            "com.tencent.ig",
-            "com.mobile.legends",
-            "com.HoYoverse.genshinimpact",
-            "jp.konami.pesam",
-            "com.scopely.stumble"
-        )
         val pm = activity.packageManager
         val found = JSONArray()
-        for (pkg in known) {
-            try {
-                pm.getPackageInfo(pkg, 0)
-                found.put(pkg)
-            } catch (e: Exception) {
-                // no instalado
-            }
-        }
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val launchable = pm.queryIntentActivities(intent, 0)
+            .map { it.activityInfo.applicationInfo }
+            .distinctBy { it.packageName }
+            .filter { it.packageName != activity.packageName && it.packageName != "moe.shizuku.privileged.api" }
+        for (ai in launchable) found.put(ai.packageName)
         return found.toString()
+    }
+
+    @JavascriptInterface
+    fun launchPackage(pkg: String): Boolean {
+        return try {
+            val launch = activity.packageManager.getLaunchIntentForPackage(pkg) ?: return false
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            activity.startActivity(launch)
+            true
+        } catch (_: Exception) { false }
+    }
+
+    @JavascriptInterface
+    fun restoreDisplay(): String {
+        val r = Engine.exec("wm size reset; wm density reset")
+        return r.out
+    }
+
+    @Suppress("DEPRECATION")
+    private fun displayHz(): Int {
+        return try {
+            val display = if (Build.VERSION.SDK_INT >= 30) activity.display else activity.windowManager.defaultDisplay
+            if (Build.VERSION.SDK_INT >= 23) display?.supportedModes?.maxByOrNull { it.refreshRate }?.refreshRate?.toInt() ?: 60 else display?.refreshRate?.toInt() ?: 60
+        } catch (_: Exception) { 60 }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun displayResolution(): String {
+        return try {
+            val metrics = android.util.DisplayMetrics()
+            @Suppress("DEPRECATION") activity.windowManager.defaultDisplay.getRealMetrics(metrics)
+            "${metrics.widthPixels}×${metrics.heightPixels}"
+        } catch (_: Exception) { "—" }
+    }
+
+    private fun ramInfo(): String {
+        return try {
+            val mi = ActivityManager.MemoryInfo()
+            (activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(mi)
+            "${mi.totalMem / (1024 * 1024 * 1024)} GB"
+        } catch (_: Exception) { "—" }
     }
 
     /** Datos reales del dispositivo. */
@@ -159,7 +196,9 @@ class Bridge(private val activity: MainActivity) {
         obj.put("model", Build.MODEL)
         obj.put("android", "Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}")
         obj.put("cores", Runtime.getRuntime().availableProcessors())
-        obj.put("ram", "—")
+        obj.put("ram", ramInfo())
+        obj.put("res", displayResolution())
+        obj.put("hz", displayHz())
         obj.put("connection", Engine.mode().label)
         return obj.toString()
     }

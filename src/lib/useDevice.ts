@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { native } from "./bridge";
 
 export interface DeviceInfo {
   cores: number;
@@ -21,6 +22,18 @@ export function useDevice(): DeviceInfo {
   });
 
   useEffect(() => {
+    const android = native.deviceInfo();
+    if (android) {
+      setInfo({
+        cores: android.cores,
+        ram: android.ram,
+        gpu: android.gpu,
+        res: android.res || "—",
+        hz: android.hz || 60,
+        platform: android.model || android.android || "Android",
+      });
+      return;
+    }
     const nav = navigator as Navigator & { deviceMemory?: number; userAgentData?: { platform?: string } };
     const cores = nav.hardwareConcurrency || 8;
     const ram = nav.deviceMemory ? `${nav.deviceMemory} GB` : "—";

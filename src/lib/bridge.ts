@@ -14,7 +14,9 @@ export interface ArgentumBridge {
   startPairing: () => void;
   reconnectAdb: () => void;
   installedGames: () => string; // JSON: ["com.dts.freefireth", ...]
-  deviceInfo: () => string; // JSON: {gpu, model, android, cores, ram}
+  launchPackage: (pkg: string) => boolean;
+  restoreDisplay: () => string;
+  deviceInfo(): string; // JSON: {gpu, model, android, cores, ram, res, hz}
   startBubble: () => void;
   record: () => void;
   screenshot: () => void;
@@ -81,6 +83,14 @@ export const native = {
     try { window.Argentum?.reconnectAdb(); } catch { /* noop */ }
   },
 
+  launchPackage(pkg: string): boolean {
+    try { return window.Argentum?.launchPackage(pkg) ?? false; } catch { return false; }
+  },
+
+  restoreDisplay(): string {
+    try { return window.Argentum?.restoreDisplay() ?? ""; } catch { return ""; }
+  },
+
   installedGames(): string[] {
     try {
       const raw = window.Argentum?.installedGames() ?? "[]";
@@ -91,7 +101,7 @@ export const native = {
     }
   },
 
-  deviceInfo(): { gpu: string; model: string; android: string; cores: number; ram: string } | null {
+  deviceInfo(): { gpu: string; model: string; android: string; cores: number; ram: string; res?: string; hz?: number } | null {
     try {
       const raw = window.Argentum?.deviceInfo();
       if (!raw) return null;

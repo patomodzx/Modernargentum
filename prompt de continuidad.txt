@@ -1,0 +1,185 @@
+# PROMPT DE SEGUIMIENTO · PROYECTO ARGENTUM (GameSpace + alternativa a Shizuku para Android)
+
+Eres un ingeniero Android senior con criterio de producto y diseño. Vas a continuar un proyecto existente.
+Primero LEE y ENTIENDE el repositorio completo; después propón y ejecuta mejoras con pensamiento crítico.
+No reescribas desde cero lo que ya funciona. Cuando algo no se pueda verificar, dilo; no lo des por hecho.
+
+Repositorio: https://github.com/patomodzx/Modernargentum
+Idioma de trabajo con el usuario: español. El usuario no es programador experto: explícale las cosas claras y sin rodeos.
+
+---------------------------------------------------------------------
+## 1. QUÉ ES ARGENTUM (visión del producto)
+---------------------------------------------------------------------
+App NATIVA de Android (Java, no WebView, no HTML) que combina:
+1. **GameSpace / Game Booster**: biblioteca de juegos, perfil por juego (Fluidez, FPS, DPI/"Mira adaptativa",
+   resolución, renderizador, modo), detección automática al abrir un juego, restauración al salir.
+2. **Hugo**: asistente IA local que vigila el juego EN VIVO (FPS, jank, temperatura, ping) y aplica ajustes
+   escalonados sin que el usuario salga de la partida. Aprende por juego (Copiloto: Apagado / Aprender / Usar lo mejor).
+3. **Panel flotante gamer**: barra fina en el borde de la pantalla; se desliza hacia adentro y abre un panel
+   animado (no burbuja). Además: píldora FPS arrastrable, mira (crosshair), filtro "Hunt Mode", controles de música.
+4. **Alternativa a Shizuku / estilo AX Manager**: motor de privilegios (Shizuku/Sui → Root → ADB propio) para
+   desbloquear permisos, explorar /Android/data y /obb, AppOps, congelar/suspender apps, terminal shell.
+5. **Personalización del teléfono**: temas Liquid Glass/Cristal, estilos de iconos, fondos de pantalla
+   cristalizados (WallpaperManager), animaciones de arranque de juego, acento Material You.
+6. **15 idiomas** detectados automáticamente según el idioma del teléfono.
+
+Referencia visual: estilo oscuro morado tipo "VOID ADB" (fondo #08080B, acento #7C3AED/#A855F7, texto suave #D8B4FE,
+tarjetas redondeadas, botones tipo píldora, barra inferior con pestañas).
+
+---------------------------------------------------------------------
+## 2. REGLAS DEL USUARIO (OBLIGATORIAS)
+---------------------------------------------------------------------
+- La marca es **ARGENTUM**. Jamás usar "VOID", "VOID ADB" ni "IA ARGENTUM". El asistente IA se llama **Hugo**.
+- El producto principal es la **app Android nativa** en `android/`. Lo web es secundario.
+- Debe compilar en **GitHub Actions** y ser importable en **AIDE PLUS** (Java 11, cero layouts XML,
+  UI construida en código, dependencias mínimas: solo Shizuku API/provider y androidx.annotation).
+- Entregar siempre el **APK compilado** (además del código) y verificar antes de entregar.
+- Funciones reales, no simuladas. Si el dispositivo no lo soporta, mostrar "N/A" / "Sin efecto en esta ROM";
+  NUNCA inventar números (FPS, temperatura) ni falsos "éxito".
+- Todo cambio de sistema: guardar el estado original (snapshot) → aplicar → verificar leyendo (`settings get`)
+  → restaurar exactamente al salir.
+- Diseño cuidado, con animaciones fluidas, y todo bien optimizado (APK ligera, poco consumo de batería).
+
+---------------------------------------------------------------------
+## 3. ESTRUCTURA DEL REPOSITORIO
+---------------------------------------------------------------------
+```
+/android/                       ← APP NATIVA (lo importante)
+  settings.gradle, build.gradle (AGP 8.5.2), gradle.properties, gradlew, gradle/wrapper (Gradle 8.7)
+  app/build.gradle              ← compileSdk 35, minSdk 30, targetSdk 35, Java 11, versionName 19.0.0
+  app/src/main/AndroidManifest.xml
+  app/src/main/assets/i18n/*.json   ← 15 idiomas (es, en, in, hi, pt, fr, de, ja, ko, zh, ru, ar, tr, vi, th)
+  app/src/main/res/             ← solo colores, strings, estilos, icono vectorial/adaptativo
+  app/src/test/java/com/argentum/app/CoreLogicTest.java   ← 6 tests JUnit
+  app/src/main/java/com/argentum/app/
+    ArgentumApp.java            ← crea canales de notificación (argentum_pairing = IMPORTANCE_HIGH)
+    core/
+      PrivilegeEngine.java      ← motor triple Shizuku → Root(su) → ADB local; mDNS con NsdManager
+      ShizukuBridge.java        ← binder/permiso de Shizuku; exec() delega en PrivilegeEngine
+      AdbWifi.java              ← adb_wifi_enabled, puertos mDNS, adb pair/connect/devices
+      AdbPairingReceiver.java   ← recibe el código de 6 dígitos desde la notificación (RemoteInput)
+      Notify.java               ← notificaciones y aviso interactivo de emparejamiento
+      Optimizer.java            ← 8 ajustes, snapshot/restauración, applyProfile, ART/DEX compile, cmd game
+      HugoBrain.java            ← FPS (SurfaceFlinger --latency / gfxinfo), jank, temp CPU, ping, escalera de 5 pasos
+      HugoService.java          ← servicio en primer plano + overlays: barra de borde, panel X-Neo, píldora FPS,
+                                   Hunt Mode, mira, música, 4 modos (Eco/Balance/Cryo/Diablo)
+      AutoDetectService.java    ← UsageStatsManager: aplica el perfil al abrir el juego y lo restaura al salir
+      AiCopilot.java            ← aprendizaje por juego (una prueba por partida, puntúa y guarda lo mejor)
+      SessionMeter.java         ← Choreographer: FPS, 1% low, tirones
+      Launcher.java             ← lanza el APK real del juego (+ plantillas + animación de arranque)
+      AppTemplates.java         ← whitelist/blacklist de apps al iniciar un juego
+      AxManager.java            ← auto-desbloqueo de permisos, /Android/data, AppOps, pm suspend/disable, logs
+      ThemeEngine.java          ← 6 temas, 5 estilos de iconos, 5 animaciones, filtros, fondo cristal, acento sistema
+      Lang.java                 ← detección de idioma + override + fallback (actual → en → original)
+      Capture.java, Bench.java, QuickTileService.java, BootReceiver.java
+    db/ArgentumDb.java          ← SQLite: games, configs, sessions, memory, tweaks, events, hugo; export/import JSON
+    ui/
+      Ui.java                   ← sistema de diseño en código (tarjetas glass, botones ripple, medidores Canvas,
+                                   fondo cristal, iconos con estilo, barra inferior de 5 pestañas)
+      MainActivity, GameListActivity, GameConfigActivity, PairingActivity, AxManagerActivity,
+      PersonalizeActivity (Glass Studio), AlbumActivity, LaunchFxActivity, SystemActivity,
+      ModulesActivity, SettingsActivity, OnboardingActivity, PlayActivity (arena Canvas de práctica)
+/.github/workflows/build-apk.yml  ← CI: setup-android@v4 + tests + lint + debug/release; sube los APK como artefacto
+/ANDROID.md                       ← historial de versiones y funciones del APK
+/src/ (Next.js 16 + Drizzle/PostgreSQL) ← panel web/prototipo con datos SIMULADOS (secundario; no es la app)
+/public/downloads/                ← APK compilados y ZIP del proyecto Android
+```
+
+---------------------------------------------------------------------
+## 4. CÓMO COMPILAR Y VERIFICAR
+---------------------------------------------------------------------
+Requisitos: JDK 17, Android SDK platform 35 + build-tools 35.0.0, Gradle 8.7.
+```
+cd android
+./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease
+apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk
+```
+Último estado verificado: BUILD SUCCESSFUL, 6/6 JUnit, 0 errores de lint, APK debug de unos 443 KB.
+
+Problemas ya resueltos (no repetirlos):
+- `setup-android@v3` falla porque instala el paquete `tools`, que Google eliminó → usar **@v4**.
+- Shizuku 13.1.5 fuerza `androidx.annotation` **1.3.0** (otra versión rompe la resolución de dependencias).
+- En los tests JVM, `Color.parseColor` lanza excepción → en código estático usar enteros ARGB o un parser propio.
+- Varios archivos Java se corrompieron con un `EOF` o un `cat > ... <<'EOF'` pegado al final (error de heredoc).
+  Revisa siempre que cada .java termine en su llave de cierre.
+- Lint: `PACKAGE_USAGE_STATS` y `QUERY_ALL_PACKAGES` llevan `tools:ignore` a propósito.
+- En los AlertDialog de las Activities no hay que usar `Lang.t(this, ...)` dentro de constantes `static`.
+
+---------------------------------------------------------------------
+## 5. ESTADO REAL Y DEUDA TÉCNICA (sé crítico; arréglalo en este orden)
+---------------------------------------------------------------------
+NUNCA SE PROBÓ EN UN TELÉFONO REAL. Lo primero es instalarlo, revisar logcat y corregir cierres inesperados.
+
+P0 · Rendimiento y estabilidad
+1. `ShizukuBridge.isReady()` llama a `PrivilegeEngine.hasRoot()` (`su -c id`) y a `hasLocalAdbShell()`
+   (`adb devices`) EN CADA LLAMADA. Eso lanza procesos constantemente, gasta batería y puede disparar avisos
+   de root. → Cachear el backend (TTL o invalidación por eventos del binder) y detectarlo solo bajo demanda.
+2. `ArgentumDb` sigue en la versión 1 y su `onUpgrade` solo llama a `onCreate`. La tabla `hugo` se añadió
+   después, así que las instalaciones antiguas pueden fallar. → Subir la versión de la BD y escribir migraciones reales.
+3. `HugoService` sondea cada 2 s con varios `dumpsys`. → Pausar con la pantalla apagada o fuera de un juego,
+   subir el intervalo (3-5 s) y unir comandos en un solo shell.
+4. `foregroundServiceType="dataSync"` tiene límites de tiempo en Android 14/15. → Evaluar `specialUse`.
+
+P1 · "Alternativa a Shizuku" de verdad
+5. `Shizuku.newProcess` se invoca por reflexión: es privado y se eliminará en Shizuku API 14.
+   → Migrar a **UserService** (AIDL), como en el demo oficial.
+6. El backend "ADB local" depende del binario `adb`, que casi ningún teléfono trae. Para funcionar SIN Shizuku
+   ni root hace falta un **cliente ADB propio en Java**: emparejamiento SPAKE2 + TLS 1.3 + keying material
+   exportado, y luego `shell:`. Estudiar libadb-android (MuntashirAkon) y el flujo de Shizuku/KeepADB.
+   Este es el mayor salto de calidad pendiente.
+7. `ThemeEngine.applySystemThemeAccent` escribe un JSON en `theme_customization_overlay_packages` sin
+   verificar el formato por versión de Android/OEM. → Validar y leer de vuelta.
+
+P2 · Producto y calidad
+8. Muchos textos de la UI siguen en español fijo: pasarlos por `Lang.t` y completar los 15 JSON.
+9. El release está firmado con la clave de debug. → Crear un keystore real (guardado en secretos de CI)
+   y avisar al usuario de que cambiar de clave obliga a desinstalar.
+10. Desenfoque real en Android 12+ (`RenderEffect`) para el estilo glass, con un fallback ya existente.
+11. Más tests: parseo de SurfaceFlinger/gfxinfo con salidas de ejemplo, escalera de Hugo, migraciones de BD.
+12. Revisar ajustes que no existen en todas las ROM (p. ej. `touch_sensitivity`) y mostrar "N/A".
+
+---------------------------------------------------------------------
+## 6. FUENTES DE IDEAS (tomar ideas, no copiar código propietario)
+---------------------------------------------------------------------
+- Shizuku API (UserService, provider, permisos): https://github.com/RikkaApps/Shizuku-API
+- Arranque de Shizuku por ADB inalámbrico (mDNS/emparejamiento): https://github.com/RikkaApps/Shizuku
+- Cliente ADB en Java (emparejamiento/TLS): https://github.com/MuntashirAkon/libadb-android
+- Autoemparejamiento sin PC (notas de diseño): https://github.com/m00sfett/KeepADB/issues/962
+- Overlay de FPS y modo gaming con snapshot y restauración: https://github.com/MaheshSharan/FrameX-Android
+- Métricas honestas (N/A, nada inventado): https://github.com/fortifying/DroidPerf · https://github.com/ip-rez/thermal-hud · https://github.com/sj0404-collab/snapboost
+- Aplicar y verificar ajustes, comparativa A/B con gfxinfo: https://github.com/elilopes/gamebooster-shizuku
+- FPS por juego con cmd game: https://github.com/Inkflow-Gab/FpsMAXXING
+- Panel de borde estilo Game Turbo: https://github.com/nc-hyper/HyperEngine-Game-turbo-Pro
+- Shell local con Shizuku: https://gitlab.com/sunilpaulmathew/ashell · congelar apps: https://github.com/aistra0528/Hail
+- Inspiración visual y de flujo (PROPIETARIO; solo leer la documentación pública, NO descompilar ni copiar
+  código, assets ni el personaje ZEA): https://github.com/zuanvfx02/zkmnext-gamespace
+- Corrección del CI: https://github.com/android-actions/setup-android (usar v4)
+
+---------------------------------------------------------------------
+## 7. CÓMO DEBES TRABAJAR
+---------------------------------------------------------------------
+1. Clona el repo, lee ANDROID.md y el código de `android/`, y compílalo. Confirma que está en verde ANTES de tocar nada.
+2. Presenta al usuario un plan corto y priorizado (sección 5) y ejecútalo por partes.
+3. En cada entrega: compila, ejecuta tests y lint, verifica la firma, sube versionCode/versionName,
+   actualiza ANDROID.md y entrega el APK con un resumen claro de qué cambió y qué no se pudo verificar.
+4. Mantén las convenciones: UI en código usando `Ui.java`, textos con `Lang.t`, comandos con
+   `ShizukuBridge.exec`, eventos en `ArgentumDb.addEvent`, cambios de sistema con snapshot + verificación + restauración.
+5. Propón ideas propias de diseño y funcionalidad, pero priorizando estabilidad, batería y honestidad de las métricas.
+
+
+8. PRIMERA TAREA Y FORMATO DE ENTREGA
+Primera tarea, en este orden:
+
+Confirma que leíste el repositorio con un resumen de 10 líneas: qué hace la app, cómo está organizada y qué riesgos ves.
+Compila y reporta el resultado exacto (éxito o errores con el archivo y la línea).
+Corrige los puntos P0 1 y 2 de la sección 5: cachear el motor de privilegios y migrar la base de datos.
+Entrega el APK nuevo con la versión subida (20.0.0).
+Formato de cada respuesta al usuario:
+
+Qué cambiaste, en lenguaje sencillo.
+Qué verificaste y con qué comando (compilación, tests, lint, firma).
+Qué NO se pudo verificar, por ejemplo lo que requiere un teléfono real.
+Siguiente paso recomendado.
+Enlace o ruta del APK compilado.
+
+Si no puedes compilar en tu entorno, dilo claramente y deja el código listo para que GitHub Actions genere el APK. Nunca digas que algo funciona sin haberlo comprobado.

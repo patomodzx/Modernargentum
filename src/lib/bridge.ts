@@ -11,6 +11,8 @@ export interface ArgentumBridge {
   requestShizuku: () => void;
   openShizuku: () => void;
   openDevOptions: () => void;
+  startPairing: () => void;
+  reconnectAdb: () => void;
   installedGames: () => string; // JSON: ["com.dts.freefireth", ...]
   deviceInfo: () => string; // JSON: {gpu, model, android, cores, ram}
   startBubble: () => void;
@@ -69,6 +71,14 @@ export const native = {
     } catch {
       /* noop */
     }
+  },
+
+  startPairing() {
+    try { window.Argentum?.startPairing(); } catch { /* noop */ }
+  },
+
+  reconnectAdb() {
+    try { window.Argentum?.reconnectAdb(); } catch { /* noop */ }
   },
 
   installedGames(): string[] {

@@ -36,6 +36,14 @@ class MainActivity : android.app.Activity() {
         webView.addJavascriptInterface(Bridge(this), "Argentum")
         setContentView(webView)
         webView.loadUrl("file:///android_asset/index.html")
+        if (ArgAdb.paired(this) && !ArgAdb.connected() && Engine.mode() == Mode.NONE) {
+            Engine.io.execute { PairFlow.connectNow(applicationContext, 12000) }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Engine.io.execute { if (ArgAdb.paired(this) && !ArgAdb.connected()) PairFlow.connectNow(applicationContext, 6000) }
     }
 }
 
@@ -78,6 +86,21 @@ class Bridge(private val activity: MainActivity) {
     fun openDevOptions() {
         try { activity.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
         catch (_: Exception) { activity.startActivity(Intent(Settings.ACTION_SETTINGS)) }
+    }
+
+    @JavascriptInterface
+    fun startPairing() {
+        try {
+            PairFlow.channel(activity)
+            val intent = Intent(activity, PairService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) activity.startForegroundService(intent) else activity.startService(intent)
+            activity.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+        } catch (e: Exception) { }
+    }
+
+    @JavascriptInterface
+    fun reconnectAdb() {
+        Engine.io.execute { PairFlow.connectNow(activity.applicationContext, 12000) }
     }
 
     /** Devuelve los paquetes de juegos conocidos que están instalados. */

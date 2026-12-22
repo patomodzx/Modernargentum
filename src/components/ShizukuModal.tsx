@@ -53,12 +53,13 @@ export function ShizukuModal() {
 
       <div className="mt-4 rounded-[20px] border border-line bg-void2 p-4 text-[12px] leading-relaxed text-zinc-400">
         <div className="font-700 text-white">Shizuku recomendado</div>
-        <div className="mt-1">Abre Shizuku, inicia su servicio mediante Depuración inalámbrica y autoriza ARGENTUM cuando aparezca la solicitud. No hay un código fijo que introducir aquí.</div>
+        <div className="mt-1">Shizuku no usa un código fijo aquí. Para ADB inalámbrico, ARGENTUM abrirá una notificación: ahí aparece el campo donde debes escribir el código de 6 dígitos que muestra Android.</div>
       </div>
 
       <div className="mt-4 grid gap-2">
         <button onClick={() => native.available ? native.openShizuku() : showToast("Abre Shizuku manualmente en el teléfono")} className="flex items-center justify-center gap-2 rounded-2xl border border-violet/40 bg-violet/10 py-3 text-[12px] font-700 text-violet2"><ExternalLink size={14} /> Abrir Shizuku</button>
         <button onClick={() => native.available ? native.openDevOptions() : showToast("Abre Ajustes → Sistema → Opciones de desarrollador")} className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-white/5 py-3 text-[12px] font-700 text-zinc-300"><Settings size={14} /> Abrir opciones de desarrollador</button>
+        <button onClick={() => native.available ? native.startPairing() : showToast("Disponible dentro de la APK")} className="flex items-center justify-center gap-2 rounded-2xl border border-mint/30 bg-mint/10 py-3 text-[12px] font-700 text-mint"><Usb size={14} /> Iniciar emparejamiento ADB</button>
       </div>
 
       <div className="mt-4 rounded-2xl border border-amber-400/20 bg-amber-400/5 p-3 text-[11px] leading-relaxed text-amber-200/80"><Usb size={13} className="mr-1 inline" />ADB por USB requiere un ordenador con Android SDK/ADB y depuración USB activa. No es una conexión que la APK pueda crear por sí sola desde el mismo teléfono.</div>

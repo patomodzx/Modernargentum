@@ -269,6 +269,42 @@ body.calm *{animation:none!important;transition:none!important}
 body.calm .page.on{animation:none}
 .lowend #app::before{display:none}
 
+/* ─── ARGENTUM 2.4 · acabado (filas con disco, pastillas de estado, más redondo) ─── */
+:root{--r:36px;--bg:#0B0B10;--s1:#16161D;--s2:#1F1F28;--s3:#29293A;--line:#2C2C38}
+.top h1{font-size:19px}
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-44px;top:-64px;width:190px;height:190px;border-radius:50%;border:3px solid var(--ac);opacity:.16;transform:rotateX(62deg) rotateZ(-24deg);box-shadow:0 0 26px var(--ac-soft),inset 0 0 20px var(--ac-soft);pointer-events:none}
+.card{border-radius:36px}
+.tile{border-radius:24px}.act{border-radius:32px}.chip{border-radius:26px}
+.disc{width:46px;height:46px;border-radius:50%;background:var(--ac-soft);color:var(--ac);display:grid;place-items:center;flex:none}
+.disc svg{width:23px;height:23px}
+.srow{display:flex;align-items:flex-start;gap:14px;padding:16px 0}
+.srow b{display:block;font-size:15.5px;font-weight:600}
+.srow .muted{margin-top:3px;line-height:1.4}
+.more{color:var(--ac);font-size:13px;font-weight:600;padding:2px 0;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;border:1.5px solid;font-size:11px;font-weight:700;margin-top:5px;vertical-align:2px}
+.pill.on{color:var(--ok);border-color:rgba(61,220,132,.5);background:rgba(61,220,132,.08)}
+.pill.off{color:var(--tx3);border-color:var(--line);background:rgba(255,255,255,.03)}
+.tg{width:62px;height:37px;border-radius:20px;background:rgba(255,255,255,.03);border:2px solid #4C4F60;flex:none}
+.tg::after{left:4px;top:50%;margin-top:-11px;width:22px;height:22px;background:#9A9DAD;box-shadow:none}
+.tg.on{background:var(--ac);border-color:transparent;box-shadow:0 4px 16px var(--ac-soft)}
+.tg.on::after{transform:translateX(26px);background:#fff}
+.srow .tg{margin-top:2px;align-self:center}
+.bar-conn{border-radius:999px;padding:13px 20px 13px 13px;min-height:80px}
+.bar-conn .pic{width:54px;height:54px;border:2.5px solid currentColor;background:rgba(255,255,255,.14)}
+.bar-conn b{font-size:15.5px}
+.bar-conn small{font-size:12px}
+.tab .pill{width:78px;height:38px;border-radius:19px}
+.tab svg{width:25px;height:25px}
+.seg button,.chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.tab.on .pill{box-shadow:0 4px 14px var(--ac-soft)}
+.eyebrow{font-size:14.5px;color:var(--tx2);padding:12px 6px 9px}
+.chk .dot{width:11px;height:11px}
+.sheet{border-radius:40px 40px 0 0}
+.navwrap{margin-top:10px}
+.scard{border-radius:40px}
+body.oled{--bg:#000;--s1:#09090B;--s2:#15151A;--s3:#1E1E26;--line:#27272F}
+
 @media (prefers-reduced-motion:reduce){.ai-btn::after{animation:none}}
 </style>
 </head>
@@ -276,7 +312,7 @@ body.calm .page.on{animation:none}
 <div id="app">
   <header class="top">
     <div class="logo"><svg viewBox="0 0 64 64"><path d="M35.5 6 15 36h12.5L27 58l22-31H35L40.5 6Z"/></svg></div>
-    <div class="tt"><h1 class="disp">ARGENTUM</h1><div class="by">by PatoModzX · Team ModzX</div></div>
+    <div class="tt"><h1 class="disp">ARGENT<span style="color:var(--ac)">UM</span></h1><div class="by">by PatoModzX · Team ModzX</div></div>
     <button class="ai-btn" data-act="chat" aria-label="Abrir AR-IA, el asistente"><span id="aiIco"></span><i class="ai-dot"></i></button>
   </header>
   <main id="pages">
@@ -331,6 +367,13 @@ const IC={
  speed:"M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z",
  trash:"M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
  plus:"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",send:"M2.01 21 23 12 2.01 3 2 10l15 2-15 2z",
+ wifi:"M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.07 2.93 1 9zm8.53 7.11 1.42 1.42a4 4 0 0 0 4.24 0l1.42-1.42a6 6 0 0 0-7.12 0zM12 20h.01L12 20zM5 12.89l1.42 1.42a10 10 0 0 1 11.16 0L19 12.89a12 12 0 0 0-14 0z",
+ cpu:"M5 3h14c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2zm0 2v14h14V5H5zm4 4h6v6H9z",
+ eye:"M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+ info:"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z",
+ voloff:"M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM19 12c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z",
+ moon:"M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.89-3.42 2.26-4.4C12.92 3.04 12.46 3 12 3z",
+ gear:"M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.39.96a7.4 7.4 0 0 0-1.62-.94l-.36-2.54A.48.48 0 0 0 13.65 2h-3.3a.48.48 0 0 0-.47.39l-.36 2.54a7.4 7.4 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22l-2 3.46a.49.49 0 0 0 .12.64l2.03 1.58c-.04.31-.06.62-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.64l2 3.46c.14.24.42.34.61.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.3c.24 0 .43-.17.48-.41l.36-2.54a7.4 7.4 0 0 0 1.62-.94l2.39.96c.19.12.47.02.61-.22l2-3.46a.49.49 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z",
  screen:"M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"
 };
 const ico=(n,s)=>`<svg viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:""}><path d="${IC[n]}"/></svg>`;
@@ -374,7 +417,8 @@ function ring(hz){
   t+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${X.toFixed(1)}" y2="${Y.toFixed(1)}" stroke="${i<on?"var(--ac)":"var(--line)"}" stroke-width="3.2" stroke-linecap="round"/>`}
  return `<div class="ring"><svg viewBox="0 0 92 92" width="92" height="92">${t}</svg><div class="v"><b>${hz}</b><span>Hz</span></div></div>`;
 }
-function chk(t,sub,ok,label,act){return `<div class="chk"><span class="dot ${ok?"ok":""}"></span><div class="grow"><b>${t}</b><small>${sub}</small></div>${ok?`<span style="color:var(--ok);width:22px">${ico("check")}</span>`:`<button class="btn t s" data-act="${act}">${label}</button>`}</div>`}
+function pill(on){return `<span class="pill ${on?"on":"off"}">${on?"Activo":"Apagado"}</span>`}
+function chk(t,sub,ok,label,act){return `<div class="chk"><div class="grow"><b>${t}</b>${pill(ok)}<small>${sub}</small></div>${ok?`<span style="color:var(--ok);width:22px">${ico("check")}</span>`:`<button class="btn t s" data-act="${act}">${label}</button>`}</div>`}
 function pInicio(){const d=S.dev;
  return `<div class="card hero"><div class="row"><div class="chipic">${ico("bolt")}</div>
    <div class="grow"><h2 class="disp">${esc(d.name)}</h2><div class="sub">${esc(d.soc)} · Android ${esc(d.android)}</div></div>${ring(d.hz)}</div>
@@ -410,13 +454,13 @@ function pJuegos(){
   <div class="chips c5">${[100,90,80,70,60].map(p=>`<button class="chip" data-act="res" data-p="${p}">${p}%</button>`).join("")}</div></div>
   <div class="eyebrow">Free Fire</div>${sensCard()}`}
 function pSistema(){
- const risk={0:["Seguro","var(--ok)"],1:["Moderado","var(--warn)"],2:["Extremo","var(--bad)"]};
+ const risk={0:["Seguro","var(--ok)"],1:["Moderado","var(--warn)"],2:["Extremo","var(--bad)"]};const GICON={"Animaciones":"bolt","Pantalla":"screen","Entrada":"speed","Red":"wifi","CPU y memoria":"cpu","Sistema":"gear"};
  const byId=Object.fromEntries(S.tweaks.map(t=>[t.id,t]));
  return `<div class="eyebrow">Perfiles rápidos</div><div class="acts" style="margin-bottom:0">${S.profiles.map(p=>`<button class="act" data-act="profile" data-n="${esc(p.name)}"><b class="disp" style="font-size:14px">${esc(p.name)}</b><small>${esc(p.desc)}</small></button>`).join("")}</div>`+
  S.groups.map(g=>`<div class="eyebrow">${esc(g.title)}</div><div class="card" style="padding:6px 18px">${g.ids.map((id,i)=>{const t=byId[id],r=risk[t.risk];
-  return (i?'<div class="hr"></div>':"")+`<div class="trow"><div class="grow"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small><span class="risk" style="color:${r[1]}">${r[0]} · +${t.boost}%</span></div><button class="tg ${t.on?"on":""}" role="switch" aria-checked="${t.on}" data-act="tweak" data-id="${t.id}"></button></div>`}).join("")}</div>`).join("")+
+  return (i?'<div class="hr"></div>':"")+`<div class="srow"><span class="disc">${ico(GICON[g.title]||"bolt")}</span><div class="grow"><b>${esc(t.title)}</b><span class="pill ${t.on?"on":"off"}">${t.on?"Activo":"Apagado"}</span><div class="muted">${esc(t.desc)}<span class="risk" style="color:${r[1]}"> · ${r[0]} · +${t.boost}%</span></div><button class="more" data-act="tinfo" data-id="${t.id}">Más info ›</button></div><button class="tg ${t.on?"on":""}" role="switch" aria-checked="${t.on}" data-act="tweak" data-id="${t.id}"></button></div>`}).join("")}</div>`).join("")+
  `<div style="height:6px"></div><button class="btn d" data-act="restore">Restaurar valores de fábrica</button><div class="foot">Nada toca el bootloader ni las particiones. Todo es reversible.</div>`}
-const THEMES=[["Menta","#3DDC84"],["Violeta","#B38CFF"],["Plata","#D5D8E0"],["Azul","#6CB6FF"],["Coral","#FF7A66"],["Ámbar","#FFC857"]];
+const THEMES=[["Violeta","#8B5CF6"],["Menta","#3DDC84"],["Plata","#D5D8E0"],["Azul","#6CB6FF"],["Coral","#FF7A66"],["Ámbar","#FFC857"]];
 function conn(t,s,ok){return `<div class="chk"><span class="dot ${ok?"ok":"off"}"></span><div class="grow"><b>${t}</b><small style="color:${ok?"var(--ok)":"var(--tx3)"}">${s}</small></div></div>`}
 function pPerfil(){const u=S.user;
  return `<div class="card"><div class="row"><div class="avl">${esc((u||"A")[0].toUpperCase())}</div><div class="grow"><div class="h3" style="font-size:17px">${esc(u||"Tu nombre de usuario")}</div><div class="sub">${esc(S.dev.name)} · tier ${S.dev.tier}</div></div></div><div style="height:14px"></div><button class="btn t" data-act="name">${u?"Cambiar nombre":"Poner mi nombre"}</button></div>
@@ -474,6 +518,15 @@ function sGame(pkg){
   <button class="btn o" data-act="restartGame" data-pkg="${esc(pkg)}">Reiniciar juego para aplicar</button>`,
  `<button class="btn g" data-act="close" style="flex:1">Cancelar</button><button class="btn f" data-act="playGame" data-pkg="${esc(pkg)}" style="flex:1.6">▶ Jugar</button>`);
 }
+function sInfo(id){const t=S.tweaks.find(x=>x.id===id);if(!t)return;const r={0:"Seguro",1:"Moderado",2:"Extremo"}[t.risk];
+ openSheet("info:"+id,t.title,"Qué hace y qué ejecuta",
+ `<div class="sub">${esc(t.desc)}</div>
+  <div class="krow"><span>Efecto</span><b>+${t.boost}% en el índice</b></div><div class="krow"><span>Nivel</span><b>${r}</b></div>
+  <div class="krow"><span>Reversible</span><b>Sí, con «Restaurar fábrica»</b></div>
+  <div class="eyebrow" style="padding-left:2px">Comando que se ejecuta</div>
+  <div style="background:#090A0D;border:1px solid var(--line);border-radius:20px;padding:15px 17px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.6;word-break:break-word;color:var(--ac)">$ ${esc(t.cmd||"")}</div>
+  <div class="muted" style="margin-top:10px">${S.mode==="NONE"?"Este comando necesita el motor conectado (Shizuku, depuración inalámbrica o root).":'Con el motor conectado se aplica y se lee de vuelta para comprobar que Android lo aceptó.'}</div>`,
+ `<button class="btn g" data-act="close" style="flex:1">Cerrar</button><button class="btn ${t.on?"d":"f"}" data-act="tinfoGo" data-id="${t.id}" style="flex:1.4">${t.on?"Desactivar":"Activar"}</button>`)}
 function sAdd(){
  openSheet("add","Añadir un juego","Elige cualquier app para tratarla como juego",`<div id="appList" class="muted" style="padding:14px 4px">Buscando apps…</div>`);
  setTimeout(()=>{let apps=[];try{apps=JSON.parse(call("listApps"))}catch(e){}
@@ -611,6 +664,7 @@ document.addEventListener("click",e=>{
   case"gcfg":{const c=S.gameCfg[d.pkg]||(S.gameCfg[d.pkg]={res:0,mode:0,fps:0});c[d.k]=+d.i;
    b.parentElement.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));saveCfg(d.pkg);break}
   case"verifyGame":call("verifyGame",d.pkg);break;
+  case"tinfo":load();sInfo(d.id);break;case"tinfoGo":closeSheet();call("setTweak",d.id,!S.tweaks.find(x=>x.id===d.id)?.on);break;
   case"restartGame":closeSheet();call("playGame",d.pkg,true);break;
   case"playGame":closeSheet();call("playGame",d.pkg,false);break;
   case"shizuku":call("shizuku");break;case"devset":call("devSettings");break;

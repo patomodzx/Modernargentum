@@ -41,7 +41,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Pal.accent = try { Color.parseColor(prefs.getString("accent", "#3DDC84")) } catch (_: Exception) { Color.parseColor("#3DDC84") }
+        Pal.accent = try { Color.parseColor(prefs.getString("accent", "#8B5CF6")) } catch (_: Exception) { Color.parseColor("#8B5CF6") }
         dev = Dev(this)
         prefs.edit().putInt("hz", dev.hz).apply()
         Engine.init(this)
@@ -235,7 +235,7 @@ class MainActivity : Activity() {
         o.put("perms", JSONObject().put("notif", Engine.notificationsOk() && !needsNotif()).put("overlay", Engine.overlayOk()))
         o.put("active", JSONArray(cur.toList()))
         o.put("tweaks", JSONArray().also { a -> Catalog.tweaks.forEach { t ->
-            a.put(JSONObject().put("id", t.id).put("title", t.title).put("desc", t.desc).put("risk", t.risk).put("boost", t.boost).put("on", t.id in cur)) } })
+            a.put(JSONObject().put("id", t.id).put("title", t.title).put("desc", t.desc).put("risk", t.risk).put("boost", t.boost).put("on", t.id in cur).put("cmd", t.on(dev.hz).first())) } })
         o.put("groups", JSONArray().also { a -> Catalog.groups.forEach { g -> a.put(JSONObject().put("title", g.title).put("ids", JSONArray(g.ids))) } })
         o.put("profiles", JSONArray().also { a -> Catalog.profiles.forEach { p -> a.put(JSONObject().put("name", p.name).put("desc", p.desc)) } })
         val cfg = JSONObject()

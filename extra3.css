@@ -1,0 +1,35 @@
+/* ─── ARGENTUM 2.4 · acabado (filas con disco, pastillas de estado, más redondo) ─── */
+:root{--r:36px;--bg:#0B0B10;--s1:#16161D;--s2:#1F1F28;--s3:#29293A;--line:#2C2C38}
+.top h1{font-size:19px}
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-44px;top:-64px;width:190px;height:190px;border-radius:50%;border:3px solid var(--ac);opacity:.16;transform:rotateX(62deg) rotateZ(-24deg);box-shadow:0 0 26px var(--ac-soft),inset 0 0 20px var(--ac-soft);pointer-events:none}
+.card{border-radius:36px}
+.tile{border-radius:24px}.act{border-radius:32px}.chip{border-radius:26px}
+.disc{width:46px;height:46px;border-radius:50%;background:var(--ac-soft);color:var(--ac);display:grid;place-items:center;flex:none}
+.disc svg{width:23px;height:23px}
+.srow{display:flex;align-items:flex-start;gap:14px;padding:16px 0}
+.srow b{display:block;font-size:15.5px;font-weight:600}
+.srow .muted{margin-top:3px;line-height:1.4}
+.more{color:var(--ac);font-size:13px;font-weight:600;padding:2px 0;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;border:1.5px solid;font-size:11px;font-weight:700;margin-top:5px;vertical-align:2px}
+.pill.on{color:var(--ok);border-color:rgba(61,220,132,.5);background:rgba(61,220,132,.08)}
+.pill.off{color:var(--tx3);border-color:var(--line);background:rgba(255,255,255,.03)}
+.tg{width:62px;height:37px;border-radius:20px;background:rgba(255,255,255,.03);border:2px solid #4C4F60;flex:none}
+.tg::after{left:4px;top:50%;margin-top:-11px;width:22px;height:22px;background:#9A9DAD;box-shadow:none}
+.tg.on{background:var(--ac);border-color:transparent;box-shadow:0 4px 16px var(--ac-soft)}
+.tg.on::after{transform:translateX(26px);background:#fff}
+.srow .tg{margin-top:2px;align-self:center}
+.bar-conn{border-radius:999px;padding:13px 20px 13px 13px;min-height:80px}
+.bar-conn .pic{width:54px;height:54px;border:2.5px solid currentColor;background:rgba(255,255,255,.14)}
+.bar-conn b{font-size:15.5px}
+.bar-conn small{font-size:12px}
+.tab .pill{width:78px;height:38px;border-radius:19px}
+.tab svg{width:25px;height:25px}
+.seg button,.chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.tab.on .pill{box-shadow:0 4px 14px var(--ac-soft)}
+.eyebrow{font-size:14.5px;color:var(--tx2);padding:12px 6px 9px}
+.chk .dot{width:11px;height:11px}
+.sheet{border-radius:40px 40px 0 0}
+.navwrap{margin-top:10px}
+.scard{border-radius:40px}
+body.oled{--bg:#000;--s1:#09090B;--s2:#15151A;--s3:#1E1E26;--line:#27272F}

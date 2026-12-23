@@ -1,4 +1,4 @@
-# ARGENTUM v2.3
+# ARGENTUM v2.4
 ### by PatoModzX · Team ModzX — Todos los derechos reservados
 
 Tuner de rendimiento + panel de juego + **multiplicador táctil ×0.1–×100** + modo automático + mira + «Mi teléfono» + AR-IA con acciones. Android 6.0+.
@@ -8,9 +8,15 @@ Tuner de rendimiento + panel de juego + **multiplicador táctil ×0.1–×100** 
 
 ## ⬇ APK
 La web incluye el APK release (R8, ~3 MB) dentro de la página. También en `apks/`:
-`ARGENTUM-v2.3-R8-ofuscada.apk` · `ARGENTUM-v2.3-debug-instalable.apk`
+`ARGENTUM-v2.4-R8-ofuscada.apk` · `ARGENTUM-v2.4-debug-instalable.apk`
 
-## Novedades 2.3
+## Novedades 2.4 (rediseño)
+
+- Violeta como identidad: **ARGENT**UM con el acento violeta por defecto (sigues pudiendo elegir Menta, Plata, Azul, Coral y Ámbar).
+- Filas tipo consola: cada ajuste con disco de icono circular, pastilla «Activo/Apagado», descripción y «Más info ›» con el comando real que ejecuta.
+- Toggles grandes con borde visible al estar apagados, barra «Conectar» redondeada y acabado más redondo en todo.
+
+## En 2.3
 - **Multiplicador de sensibilidad táctil ×0.1 a ×100**, X e Y por separado o vinculados, con presets (×1 … ×100) y zona (mitad derecha, izquierda, toda la pantalla o recuadro propio). Funciona en vertical y horizontal.
 - **Modo automático:** detecta el juego que abres (permiso «Acceso de uso») y aplica, y al salir revierte, su perfil, multiplicador, saturación y mira.
 - **Ajustes propios por juego:** multiplicador, color, perfil del sistema, mira y sensibilidad X/Y.

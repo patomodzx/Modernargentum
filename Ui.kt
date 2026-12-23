@@ -31,11 +31,11 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 object Pal {
-    var accent: Int = Color.parseColor("#3DDC84")
-    val bg = Color.parseColor("#0E0F13")
-    val surface = Color.parseColor("#171920")
-    val surface2 = Color.parseColor("#20232C")
-    val outline = Color.parseColor("#2E313C")
+    var accent: Int = Color.parseColor("#8B5CF6")
+    val bg = Color.parseColor("#0B0B10")
+    val surface = Color.parseColor("#16161D")
+    val surface2 = Color.parseColor("#1F1F28")
+    val outline = Color.parseColor("#2C2C38")
     val text = Color.parseColor("#F1F2F6")
     val text2 = Color.parseColor("#AEB1BE")
     val text3 = Color.parseColor("#7D8090")
@@ -49,7 +49,7 @@ object Pal {
     )
 
     private fun lum(c: Int) = (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) / 255.0
-    fun onAccent(): Int = if (lum(accent) > 0.42) Color.parseColor("#07140C") else Color.WHITE
+    fun onAccent(): Int = if (lum(accent) > 0.52) Color.parseColor("#07140C") else Color.WHITE
     fun soft(alpha: Int = 44): Int = Color.argb(alpha, Color.red(accent), Color.green(accent), Color.blue(accent))
 }
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Download, Check, ShieldCheck, FileArchive, BadgeCheck, Smartphone } from "lucide-react";
 import { APK_B64, APK_BYTES, APK_SHA256 } from "../data/apk";
 
-const FILENAME = "ARGENTUM-v2.3-R8-ofuscada-PatoModzX-TeamModzX.apk";
+const FILENAME = "ARGENTUM-v2.4-R8-ofuscada-PatoModzX-TeamModzX.apk";
 
 export function downloadApk() {
   try {
@@ -38,7 +38,7 @@ export function ApkBanner() {
           </span>
           <p className="leading-tight">
             <span className="block font-mono text-[8.5px] uppercase tracking-[0.26em] text-mint">Descarga directa · sin PC</span>
-            <span className="mt-0.5 block text-[11.5px] font-semibold text-silver-100">ARGENTUM v2.3 · el APK real, dentro de esta página</span>
+            <span className="mt-0.5 block text-[11.5px] font-semibold text-silver-100">ARGENTUM v2.4 · el APK real, dentro de esta página</span>
           </p>
         </div>
         <button

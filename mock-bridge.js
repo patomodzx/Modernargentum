@@ -10,7 +10,7 @@
    T("max_cached","64 procesos en caché","Menos recargas al cambiar entre apps.",1,7,false),T("stay_awake","Pantalla encendida al cargar","Útil para tablets y paneles fijos.",0,0,false)];
   const groups=[{title:"Animaciones",ids:["anim_fast","anim_off","fast_longpress","show_touches"]},{title:"Pantalla",ids:["hz_max","force_gpu"]},{title:"Entrada",ids:["pointer_fast","sound_fx_off"]},{title:"Red",ids:["wifi_scan_off","captive_portal_off"]},{title:"CPU y memoria",ids:["perf_mode","low_power_off","max_cached"]},{title:"Sistema",ids:["stay_awake"]}];
   const sens=[[178,166,152,128,76,100,36],[190,180,158,124,70,100,32],[170,160,156,142,86,100,40],[160,152,146,136,98,108,42]];
-  const st={accent:"#3DDC84",lowEnd:false,user:"",hintSeen:false,mode:"NONE",modeLabel:"Sin conexión",
+  const st={accent:"#8B5CF6",lowEnd:false,user:"",hintSeen:false,mode:"NONE",modeLabel:"Sin conexión",
    dev:{name:"Oppo CPH2363",soc:"Dimensity 900",hz:90,ramGb:6,sdk:34,android:"14",tier:"A"},
    shizuku:{installed:true,running:false,granted:false},adb:{paired:false,connected:false},root:false,perms:{notif:true,overlay:false},
    active:["anim_fast","hz_max","pointer_fast","wifi_scan_off","perf_mode","low_power_off"],tweaks,groups,

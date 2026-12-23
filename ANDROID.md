@@ -1,3 +1,31 @@
+# Versión 21.0.0
+
+## Corregido
+- Los "plugins" de partida, el renderizador y el "paquete de 20 ajustes" se guardaban pero no se aplicaban. Ahora son funciones reales o se han quitado.
+- La clave `touch_sensitivity` no existe en Android: eliminada.
+- Apagar "Apps en standby" desactivaba Doze y gastaba batería: eliminado.
+- La IA aprendía del minijuego. Ahora aprende de las partidas del juego real.
+- Los FPS de reserva salían del tiempo de render de la interfaz, no del juego. Ahora: SurfaceFlinger o "—".
+- El juego se abría antes de terminar de aplicar su perfil. Ahora espera.
+- La detección ejecutaba comandos en el hilo principal. Ahora tiene su propio hilo y 12 s de margen al cambiar de app.
+- `gradlew` fallaba porque faltaba `gradle-wrapper.jar`; `fetch-shizuku-aars.sh` apuntaba a una dirección inexistente.
+
+## Nuevo
+- **Botón ACTIVAR:** permisos, detección y Hugo con un toque; otro toque lo devuelve todo.
+- **Arsenal:** 27 funciones de sistema, verificadas por lectura y reversibles. Fijas o solo en partida.
+- **Hugo:** deduce los FPS normales de cada juego, prueba un ajuste, mide y lo deshace si no mejora. Prevé el calor con un minuto de antelación.
+- **Combos:** graba hasta 3 dedos con sus tiempos y repítelos con un botón flotante.
+- **Puntería estable:** frena los movimientos pequeños sin tocar los rápidos.
+- **Estado:** temperatura, consumo, red (latencia, variación, pérdidas), DNS privado comprobado y apps que más memoria usan.
+- **Laboratorio táctil:** zonas muertas, dedos, Hz de lectura, pulso y toques fantasma.
+- Fondo vivo, transiciones, iconos propios y avisos de Hugo sobre el juego.
+
+## Pendiente
+- Funcionar sin Shizuku ni root exige un cliente ADB propio (SPAKE2 + TLS). El puente ADB actual necesita que el teléfono traiga el programa `adb`, y casi ninguno lo trae.
+- Probar en teléfonos reales de varias marcas.
+
+---
+
 # ARGENTUM Android (APK compilable)
 
 La app web de este repositorio es el **panel/prototipo**. La versión para teléfono está en `android/` y es una **aplicación Android nativa en Java** (ni WebView ni HTML): compila a APK con Gradle en GitHub Actions o en AIDE PLUS.

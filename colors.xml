@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="carbon_950">#0A0B0E</color>
+    <color name="carbon_900">#101116</color>
+    <color name="carbon_850">#14151B</color>
+    <color name="carbon_800">#191A21</color>
+    <color name="carbon_750">#1F2028</color>
+    <color name="carbon_700">#26272F</color>
+    <color name="carbon_600">#33343D</color>
+
+    <color name="silver_100">#F4F5F8</color>
+    <color name="silver_200">#E7E8EC</color>
+    <color name="silver_300">#CBCCD4</color>
+    <color name="silver_400">#A8AAB6</color>
+    <color name="silver_500">#7D7F8D</color>
+    <color name="silver_600">#555764</color>
+
+    <color name="mint">#3DDC84</color>
+    <color name="mint_dim">#2BB56A</color>
+    <color name="amberx">#F5C542</color>
+    <color name="coral">#FF6B57</color>
+</resources>

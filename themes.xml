@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema base oscuro plata. Material del framework: cero dependencias. -->
+    <style name="Theme.Argentum" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/carbon_950</item>
+        <item name="android:statusBarColor">@color/carbon_950</item>
+        <item name="android:navigationBarColor">@color/carbon_950</item>
+        <item name="android:colorAccent">@color/mint</item>
+        <item name="android:textColorPrimary">@color/silver_200</item>
+        <item name="android:textColorSecondary">@color/silver_500</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+    </style>
+</resources>

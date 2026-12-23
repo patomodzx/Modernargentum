@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ARGENTUM</title>
+<style>
+/*FONTS*/
+:root{
+  --bg:#0E0F13;--s1:#171920;--s2:#20232C;--s3:#2A2E39;--line:#2E313C;
+  --tx:#F1F2F6;--tx2:#AEB1BE;--tx3:#7D8090;
+  --ac:#3DDC84;--ac-on:#07140C;--ac-soft:rgba(61,220,132,.16);--ac-line:rgba(61,220,132,.38);
+  --ok:#3DDC84;--warn:#F5C542;--bad:#FF6B57;
+  --r:28px;--nav:74px;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);overflow:hidden;font-size:15px;line-height:1.35;-webkit-font-smoothing:antialiased;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+h1,h2,h3,.disp{font-family:Unbounded,Inter,system-ui,sans-serif}
+svg{display:block;fill:currentColor}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:var(--sat)}
+/* ── barra superior ── */
+.top{display:flex;align-items:center;gap:12px;padding:12px 18px 8px;flex:none}
+.logo{width:42px;height:42px;border-radius:13px;background:#E7E8EC;display:grid;place-items:center;flex:none}
+.logo svg{width:26px;height:26px;fill:#0A0B0E}
+.top .tt{flex:1;min-width:0}
+.top h1{font-size:18px;font-weight:800;letter-spacing:.07em}
+.top .by{font-size:11.5px;color:var(--ac);font-weight:600;margin-top:2px;white-space:nowrap}
+.ai-btn{position:relative;width:46px;height:46px;border-radius:50%;background:var(--ac);color:var(--ac-on);display:grid;place-items:center;flex:none;box-shadow:0 6px 20px var(--ac-soft)}
+.ai-btn svg{width:25px;height:25px}
+.ai-btn::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--ac);opacity:0;animation:ping 2.8s ease-out infinite}
+.ai-dot{position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--bg)}
+.ai-hint{position:absolute;right:18px;top:calc(var(--sat) + 66px);z-index:30;background:var(--s2);border:1px solid var(--ac-line);border-radius:18px 4px 18px 18px;padding:9px 13px;font-size:12.5px;max-width:200px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pop .35s ease both}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--ac-soft);color:var(--ac);display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
+@keyframes ping{0%{transform:scale(.9);opacity:.7}80%,100%{transform:scale(1.35);opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+/* ── páginas ── */
+#pages{flex:1;position:relative;min-height:0}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:6px 16px 22px;display:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.page.on{display:block;animation:fade .22s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--s1);border-radius:var(--r);padding:18px;margin-bottom:12px}
+.card.soft{background:var(--s2)}
+.eyebrow{font-size:13.5px;font-weight:600;color:var(--tx2);padding:10px 6px 8px}
+.h3{font-family:Unbounded,Inter,sans-serif;font-weight:700;font-size:15px}
+.sub{color:var(--tx2);font-size:13px;margin-top:3px}
+.muted{color:var(--tx3);font-size:12.5px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.hr{height:1px;background:var(--line);margin:0}
+/* botones */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .12s,background .2s;width:100%}
+.btn:active{transform:scale(.97)}
+.btn.f{background:var(--ac);color:var(--ac-on)}
+.btn.t{background:var(--ac-soft);color:var(--ac)}
+.btn.o{border:1.5px solid var(--line)}
+.btn.g{background:var(--s2);color:var(--tx2)}
+.btn.d{background:rgba(255,107,87,.14);color:var(--bad)}
+.btn.s{min-height:40px;font-size:13.5px;padding:0 16px;width:auto}
+.btn.xl{min-height:64px;font-size:17px;font-family:Unbounded,Inter,sans-serif;font-weight:700}
+.btn svg{width:20px;height:20px}
+/* hero */
+.hero .row{align-items:flex-start}
+.chipic{width:56px;height:56px;border-radius:20px;background:var(--ac-soft);color:var(--ac);display:grid;place-items:center;flex:none}
+.chipic svg{width:28px;height:28px}
+.hero h2{font-size:17px;font-weight:700;line-height:1.2}
+.ring{width:92px;height:92px;flex:none;position:relative}
+.ring .v{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font-family:Unbounded,sans-serif;font-size:26px;line-height:1}
+.ring span{font-size:11.5px;color:var(--tx3);margin-top:3px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tile{background:var(--s2);border-radius:20px;padding:12px 14px}
+.tile small{display:block;font-size:12px;color:var(--tx3)}
+.tile b{display:block;font-size:15.5px;margin-top:3px;font-weight:600}
+.cta-note{text-align:center;color:var(--tx3);font-size:12.5px;padding:10px 8px 14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.act{background:var(--s1);border-radius:26px;padding:16px;text-align:left;transition:transform .12s}
+.act:active{transform:scale(.97)}
+.act .ic{width:44px;height:44px;border-radius:50%;background:var(--ac-soft);color:var(--ac);display:grid;place-items:center;margin-bottom:12px}
+.act .ic svg{width:22px;height:22px}
+.act b{display:block;font-size:15px;font-weight:600}
+.act small{color:var(--tx3);font-size:12.5px}
+/* checklist */
+.chk{display:flex;align-items:center;gap:12px;padding:13px 0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--warn);flex:none}
+.dot.ok{background:var(--ok)}
+.dot.off{background:var(--tx3)}
+.chk b{display:block;font-size:15px;font-weight:600}
+.chk small{display:block;color:var(--tx3);font-size:12.5px;margin-top:2px}
+/* chips */
+.chips{display:grid;gap:8px;margin-bottom:8px}
+.c2{grid-template-columns:repeat(2,1fr)}.c3{grid-template-columns:repeat(3,1fr)}.c5{grid-template-columns:repeat(5,1fr)}
+.chip{min-height:46px;border-radius:23px;background:var(--s2);border:1.5px solid var(--line);color:var(--tx2);font-size:14px;transition:all .15s;padding:0 6px}
+.chip.on{background:var(--ac-soft);border-color:var(--ac);color:var(--ac);font-weight:600}
+/* toggles */
+.trow{display:flex;align-items:center;gap:14px;padding:13px 0}
+.trow b{display:block;font-size:15.5px;font-weight:600}
+.trow small{display:block;color:var(--tx3);font-size:12.5px;margin-top:3px}
+.risk{font-size:11.5px;font-weight:600;margin-top:4px;display:block}
+.tg{width:54px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.tg::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--tx2);transition:transform .22s cubic-bezier(.3,1.4,.5,1),background .2s}
+.tg.on{background:var(--ac)}
+.tg.on::after{transform:translateX(22px);background:#fff}
+/* juegos */
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.game{background:var(--s2);border-radius:24px;padding:14px 6px 11px;text-align:center;position:relative;user-select:none;-webkit-user-select:none;transition:transform .12s}
+.game:active{transform:scale(.95)}
+.gico{width:58px;height:58px;border-radius:17px;margin:0 auto 8px;background:var(--s3) center/cover no-repeat;display:grid;place-items:center;font-weight:800;font-size:20px;color:var(--ac)}
+.game b{display:block;font-size:12.5px;font-weight:600;line-height:1.2;padding:0 2px}
+.game .pl{position:absolute;right:9px;top:9px;width:22px;height:22px;border-radius:50%;background:rgba(14,15,19,.7);display:grid;place-items:center}
+.game .pl svg{width:12px;height:12px}
+/* sens */
+.bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:4px;transition:width .5s cubic-bezier(.2,.9,.3,1)}
+.sens{padding:8px 0}
+.sens .row b{font-family:Unbounded,sans-serif;font-size:15px}
+/* dock */
+.dock{flex:none;padding:6px 14px 2px}
+.bar-conn{display:flex;align-items:center;gap:14px;padding:11px 18px 11px 12px;border-radius:34px;background:var(--ac);color:var(--ac-on);width:100%;text-align:left;transition:transform .12s}
+.bar-conn.on{background:var(--ac-soft);color:var(--tx);box-shadow:inset 0 0 0 1.5px var(--ac-line)}
+.bar-conn:active{transform:scale(.98)}
+.bar-conn .pic{width:48px;height:48px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.14)}
+.bar-conn.on .pic{color:var(--ac);background:rgba(255,255,255,.06)}
+.bar-conn .pic svg{width:24px;height:24px}
+.bar-conn b{display:block;font-size:16.5px;font-weight:700;font-family:Unbounded,Inter,sans-serif;font-size:13.5px}
+.bar-conn small{display:block;font-size:12px;opacity:.82;margin-top:2px}
+.bar-conn>svg{width:22px;height:22px;flex:none}
+.stat{text-align:center;color:var(--tx3);font-size:12.5px;padding:7px 0 3px}
+/* tabs */
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);padding:4px 8px calc(8px + var(--sab));background:var(--bg)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;color:var(--tx3);font-size:12px;font-weight:600}
+.tab .pill{width:66px;height:34px;border-radius:17px;display:grid;place-items:center;transition:background .2s}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--tx)}
+.tab.on .pill{background:var(--ac-soft);color:var(--ac)}
+/* sheets */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.62);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--s1);border-radius:32px 32px 0 0;max-height:88%;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.25,1);padding-bottom:var(--sab)}
+.sheet.on{transform:none}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 8px;flex:none}
+.sheet .hd{padding:6px 24px 12px;flex:none}
+.sheet .hd h2{font-size:19px;font-weight:700}
+.sheet .bd{overflow-y:auto;padding:0 20px 12px;-webkit-overflow-scrolling:touch}
+.sheet .ft{padding:10px 20px 18px;display:flex;gap:10px;flex:none}
+.step{display:flex;gap:12px;padding:6px 0;font-size:13.5px;color:var(--tx2)}
+.step i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:var(--ac-soft);color:var(--ac);display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:1px}
+.status{color:var(--ac);font-weight:600;font-size:13px;padding:10px 0 4px}
+.lrow{display:flex;align-items:center;gap:12px;padding:9px 4px;border-radius:18px}
+.lrow:active{background:var(--s2)}
+/* chat superior */
+.chat{position:fixed;left:10px;right:10px;top:calc(var(--sat) + 8px);bottom:calc(var(--sab) + 10px);z-index:45;background:var(--s1);border-radius:32px;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.7),inset 0 0 0 1px var(--ac-line);opacity:0;pointer-events:none;transform-origin:calc(100% - 34px) 34px;transform:scale(.1);transition:transform .32s cubic-bezier(.2,.9,.25,1),opacity .2s}
+.chat.on{opacity:1;pointer-events:auto;transform:none}
+.chat .hd{display:flex;align-items:center;gap:12px;padding:16px 16px 12px 20px;flex:none}
+.chat .face{width:44px;height:44px;border-radius:50%;background:var(--ac);color:var(--ac-on);display:grid;place-items:center;flex:none}
+.chat .face svg{width:24px;height:24px}
+.chat .x{width:40px;height:40px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none}
+.chat .x svg{width:20px;height:20px}
+.msgs{flex:1;overflow-y:auto;padding:6px 16px 8px;-webkit-overflow-scrolling:touch}
+.m{max-width:86%;margin:0 0 9px;padding:11px 15px;border-radius:22px;font-size:14.5px;line-height:1.42;white-space:pre-wrap;word-wrap:break-word;animation:pop .22s ease both}
+.m.ai{background:var(--s2);border-bottom-left-radius:7px}
+.m.me{background:var(--ac);color:var(--ac-on);margin-left:auto;border-bottom-right-radius:7px;font-weight:500}
+.typing{display:inline-flex;gap:5px;padding:14px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--tx3);animation:bounce 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.sug{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 8px;flex:none;scrollbar-width:none}
+.sug::-webkit-scrollbar{display:none}
+.sug button{flex:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--tx2);white-space:nowrap;background:var(--s2)}
+.sug button:active{border-color:var(--ac);color:var(--ac)}
+.inp{display:flex;gap:10px;padding:6px 14px 14px;flex:none}
+.inp input{flex:1;min-width:0;height:52px;border-radius:26px;background:var(--s2);border:1.5px solid var(--line);padding:0 20px;font-size:15.5px;outline:none}
+.inp input:focus{border-color:var(--ac)}
+.inp button{width:52px;height:52px;border-radius:50%;background:var(--ac);color:var(--ac-on);display:grid;place-items:center;flex:none}
+.inp button svg{width:24px;height:24px}
+/* escaneo */
+.scan{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(6,7,9,.9)}
+.scan.on{display:grid;animation:fade .2s both}
+.scard{width:min(300px,84vw);background:var(--s1);border-radius:36px;padding:28px 26px 26px;text-align:center;box-shadow:inset 0 0 0 1.4px var(--ac-line),0 30px 80px rgba(0,0,0,.6)}
+.stage{position:relative;height:178px;display:grid;place-items:center;perspective:700px}
+.orbit{position:absolute;width:168px;height:168px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--ac);animation:spin 1.15s linear infinite}
+.orbit.b{width:136px;height:136px;border-width:3px;border-top-color:var(--tx2);animation-duration:.8s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.phone3d{position:relative;width:62px;height:122px;transform-style:preserve-3d;animation:turn 2.6s linear infinite}
+@keyframes turn{to{transform:rotateY(360deg)}}
+.pf{position:absolute;inset:0;border-radius:14px;border:3px solid var(--ac);background:var(--ac-soft);backface-visibility:hidden;overflow:hidden}
+.pf.fr{transform:translateZ(4px)}
+.pf.bk{transform:rotateY(180deg) translateZ(4px);background:var(--s2);border-color:var(--tx2)}
+.pf.fr::before{content:"";position:absolute;top:6px;left:50%;width:16px;height:4px;margin-left:-8px;border-radius:3px;background:var(--ac)}
+.pf.bk::before{content:"";position:absolute;top:8px;left:8px;width:16px;height:16px;border-radius:50%;background:var(--tx2);box-shadow:0 22px 0 var(--tx2)}
+.laser{position:absolute;left:-6px;right:-6px;height:3px;background:var(--ac);box-shadow:0 0 14px var(--ac);animation:laser 1.6s ease-in-out infinite}
+@keyframes laser{0%,100%{top:6%}50%{top:92%}}
+.scard h3{font-size:16px;margin-top:6px}
+.scard p{color:var(--ac);font-weight:600;font-size:14px;margin-top:10px;min-height:20px}
+.prog{height:5px;border-radius:3px;background:var(--line);margin-top:16px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ac);border-radius:3px;transition:width .45s linear}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav) + 118px + var(--sab));transform:translate(-50%,16px);background:var(--tx);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:all .28s;z-index:70;max-width:90%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* perfil */
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sw{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:3px solid transparent}
+.sw.on{border-color:#fff}
+.sw svg{width:20px;height:20px;fill:#07140C}
+.log{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--tx2);white-space:pre-wrap;word-break:break-word;max-height:230px;overflow-y:auto;line-height:1.55}
+.avl{width:68px;height:68px;border-radius:50%;background:var(--ac-soft);color:var(--ac);display:grid;place-items:center;font-family:Unbounded,sans-serif;font-weight:800;font-size:26px;flex:none}
+.contact{display:flex;align-items:center;gap:12px;background:var(--s2);border-radius:22px;padding:14px 16px;margin-bottom:10px;width:100%;text-align:left}
+.foot{text-align:center;color:var(--tx3);font-size:11.5px;line-height:1.6;padding:6px 8px 12px}
+.lowend *{animation-duration:0s!important}
+.lowend .phone3d,.lowend .orbit,.lowend .laser{animation-duration:2.6s!important}
+/*EXTRA_CSS*/
+@media (prefers-reduced-motion:reduce){.ai-btn::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 64 64"><path d="M35.5 6 15 36h12.5L27 58l22-31H35L40.5 6Z"/></svg></div>
+    <div class="tt"><h1 class="disp">ARGENTUM</h1><div class="by">by PatoModzX · Team ModzX</div></div>
+    <button class="ai-btn" data-act="chat" aria-label="Abrir AR-IA, el asistente"><span id="aiIco"></span><i class="ai-dot"></i></button>
+  </header>
+  <main id="pages">
+    <section class="page on" id="p-inicio"></section>
+    <section class="page" id="p-juegos"></section>
+    <section class="page" id="p-sistema"></section>
+    <section class="page" id="p-perfil"></section>
+  </main>
+  <div class="dock" id="dock"></div>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+
+<div class="veil" id="veil" data-act="close"></div>
+<div class="sheet" id="sheet"></div>
+
+<div class="chat" id="chat" role="dialog" aria-label="AR-IA">
+  <div class="hd">
+    <div class="face" id="chatFace"></div>
+    <div class="grow"><div class="h3">AR-IA</div><div class="muted" id="chatSub">en línea · gratis · en tu teléfono</div></div>
+    <button class="x" data-act="chatx" aria-label="Cerrar chat"><span id="xIco"></span></button>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <div class="sug" id="sug"></div>
+  <form class="inp" id="chatForm"><input id="chatIn" placeholder="Pregúntame lo que quieras…" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Enviar"><span id="sendIco"></span></button></form>
+</div>
+
+<div class="scan" id="scan"><div class="scard">
+  <div class="stage"><div class="orbit"></div><div class="orbit b"></div>
+    <div class="phone3d"><div class="pf fr"><div class="laser"></div></div><div class="pf bk"></div></div></div>
+  <h3 class="disp">Analizando tu dispositivo</h3>
+  <p id="scanTx">Leyendo…</p>
+  <div class="prog"><i id="scanBar"></i></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ───────────────────────── utilidades ───────────────────────── */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const IC={
+ home:"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",
+ game:"M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM11 13H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z",
+ tune:"M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z",
+ user:"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+ bot:"M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6C4.9 5 4 5.9 4 7v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zM7.5 11.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S9.83 13 9 13s-1.5-.67-1.5-1.5zM16 17H8v-2h8v2zm-1-4c-.83 0-1.5-.67-1.5-1.5S14.17 10 15 10s1.5.67 1.5 1.5S15.83 13 15 13z",
+ power:"M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z",
+ play:"M8 5v14l11-7z",chev:"M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+ check:"M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+ close:"M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+ bolt:"M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13.01 3h1l-1 7h3.51c.4 0 .62.19.4.66C12.97 17.55 11 21 11 21z",
+ speed:"M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z",
+ trash:"M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+ plus:"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",send:"M2.01 21 23 12 2.01 3 2 10l15 2-15 2z",
+ screen:"M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"
+};
+const ico=(n,s)=>`<svg viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:""}><path d="${IC[n]}"/></svg>`;
+let S=null,tab="inicio",timer=0,sheetKey="";
+const N=window.Argentum;
+const call=(m,...a)=>{try{return N[m](...a)}catch(e){console.error(m,e)}};
+function load(){try{S=JSON.parse(call("getState"))}catch(e){console.error(e)}}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>e.classList.remove("on"),2600)}
+function setAccent(hex){const r=document.documentElement.style;r.setProperty("--ac",hex);
+ const n=parseInt(hex.slice(1),16),R=n>>16,G=n>>8&255,B=n&255;
+ r.setProperty("--ac-soft",`rgba(${R},${G},${B},.16)`);r.setProperty("--ac-line",`rgba(${R},${G},${B},.4)`);
+ r.setProperty("--ac-on",(0.299*R+0.587*G+0.114*B)/255>0.42?"#07140C":"#fff")}
+
+/* ───────────────────────── navegación ───────────────────────── */
+const TABS=[["inicio","Inicio","home"],["juegos","Juegos","game"],["sistema","Sistema","tune"],["perfil","Perfil","user"]];
+function renderTabs(){$("#tabs").innerHTML=TABS.map(([id,l,i])=>`<button class="tab ${tab===id?"on":""}" data-act="tab" data-id="${id}"><span class="pill">${ico(i)}</span>${l}</button>`).join("")}
+function go(id){tab=id;document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+id));renderTabs();render();$("#p-"+id).scrollTop=0}
+
+/* ───────────────────────── render ───────────────────────── */
+function render(){
+ if(!S)return;
+ setAccent(S.accent);
+ document.body.classList.toggle("lowend",!!S.lowEnd);
+ renderDock();
+ if(tab==="inicio")$("#p-inicio").innerHTML=pInicio();
+ if(tab==="juegos")$("#p-juegos").innerHTML=pJuegos();
+ if(tab==="sistema")$("#p-sistema").innerHTML=pSistema();
+ if(tab==="perfil")$("#p-perfil").innerHTML=pPerfil();
+}
+function renderDock(){
+ const on=S.mode!=="NONE";
+ $("#dock").innerHTML=`<button class="bar-conn ${on?"on":""}" data-act="connect">
+   <span class="pic">${ico(on?"check":"power")}</span>
+   <span class="grow"><b>${on?"Motor conectado · "+esc(S.modeLabel):"Conectar el motor"}</b>
+   <small>${on?"Los ajustes se aplican de verdad":"Toca para ver cómo · Shizuku o depuración inalámbrica"}</small></span>${ico("chev")}</button>
+   <div class="stat">${S.active.length?`Listo · ${S.active.length} ajustes activos`:"Listo · nada aplicado"}</div>`;
+}
+function ring(hz){
+ const n=34,on=Math.round(Math.min(1,hz/144)*n);let t="";
+ for(let i=0;i<n;i++){const a=(135+i*270/(n-1))*Math.PI/180,r1=33,r2=42,x=46+Math.cos(a)*r1,y=46+Math.sin(a)*r1,X=46+Math.cos(a)*r2,Y=46+Math.sin(a)*r2;
+  t+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${X.toFixed(1)}" y2="${Y.toFixed(1)}" stroke="${i<on?"var(--ac)":"var(--line)"}" stroke-width="3.2" stroke-linecap="round"/>`}
+ return `<div class="ring"><svg viewBox="0 0 92 92" width="92" height="92">${t}</svg><div class="v"><b>${hz}</b><span>Hz</span></div></div>`;
+}
+function chk(t,sub,ok,label,act){return `<div class="chk"><span class="dot ${ok?"ok":""}"></span><div class="grow"><b>${t}</b><small>${sub}</small></div>${ok?`<span style="color:var(--ok);width:22px">${ico("check")}</span>`:`<button class="btn t s" data-act="${act}">${label}</button>`}</div>`}
+function pInicio(){const d=S.dev;
+ return `<div class="card hero"><div class="row"><div class="chipic">${ico("bolt")}</div>
+   <div class="grow"><h2 class="disp">${esc(d.name)}</h2><div class="sub">${esc(d.soc)} · Android ${esc(d.android)}</div></div>${ring(d.hz)}</div>
+   <div class="tiles"><div class="tile"><small>Pantalla</small><b>${d.hz} Hz</b></div><div class="tile"><small>Memoria</small><b>${d.ramGb} GB</b></div>
+   <div class="tile"><small>Android</small><b>${esc(d.android)} · API ${d.sdk}</b></div><div class="tile"><small>Nivel</small><b>Tier ${d.tier}</b></div></div></div>
+  <button class="btn f xl" data-act="optimize">${ico("bolt")} Optimizar ahora</button>
+  <div class="cta-note">Analiza tu equipo y aplica el perfil Rendimiento. Todo es reversible.</div>
+  <div class="acts"><button class="act" data-act="kill"><div class="ic">${ico("trash")}</div><b>Matar procesos</b><small>Libera RAM al instante</small></button>
+  <button class="act" data-act="trim"><div class="ic">${ico("speed")}</div><b>Liberar caché</b><small>Todas las apps</small></button></div>
+  <div class="card"><div class="h3">Preparación</div><div class="sub">Lo necesario para que todo funcione de verdad.</div><div style="margin-top:6px">
+  ${chk("Motor de ajustes",S.mode!=="NONE"?"Conectado con "+esc(S.modeLabel):"Falta conectar Shizuku o depuración inalámbrica",S.mode!=="NONE","Conectar","connect")}<div class="hr"></div>
+  ${chk("Notificaciones",S.perms.notif?"Activadas · necesarias para el código de emparejamiento":"Desactivadas · no podrás introducir el código",S.perms.notif,"Activar","notif")}<div class="hr"></div>
+  ${chk("Ventana flotante",S.perms.overlay?"Permitida · Game Space y contador FPS":"Sin permiso · la burbuja no puede mostrarse",S.perms.overlay,"Activar","overlay")}</div></div>`}
+
+function gameTile(g){return `<button class="game" data-act="launch" data-pkg="${esc(g.pkg)}" data-hold="${esc(g.pkg)}">
+ <div class="gico" ${g.icon?`style="background-image:url(data:image/png;base64,${g.icon})"`:""}>${g.icon?"":esc(g.name[0])}</div><b>${esc(g.name)}</b><span class="pl">${ico("play")}</span></button>`}
+function togRow(t,s,on,act,id){return `<div class="trow"><div class="grow"><b>${t}</b><small>${s}</small></div><button class="tg ${on?"on":""}" role="switch" aria-checked="${on}" data-act="${act}" ${id?`data-id="${id}"`:""}></button></div>`}
+let sensStyle=0;
+function sensCard(){const v=S.sens[sensStyle];
+ return `<div class="card"><div class="h3">Sensibilidad 0–200</div><div class="sub">Calculada para tu ${esc(S.dev.name)}: tier ${S.dev.tier} · ${S.dev.ramGb} GB · ${S.dev.hz} Hz</div><div style="height:12px"></div>
+ <div class="chips c2">${["Equilibrado","Rush","Preciso","Francotirador"].map((n,i)=>`<button class="chip ${i===sensStyle?"on":""}" data-act="sensStyle" data-i="${i}">${n}</button>`).join("")}</div>
+ ${S.sensLabels.map((l,i)=>`<div class="sens"><div class="row"><span class="grow sub" style="margin:0">${l}</span><b>${v[i]}</b></div><div class="bar"><i style="width:${v[i]/2}%"></i></div></div>`).join("")}
+ <div style="height:12px"></div><button class="btn t" data-act="copySens">Copiar valores</button>
+ <div class="muted" style="margin-top:10px">Punto de partida para afinar en Entrenamiento. No es garantía de rango. Free Fire es marca de Garena.</div></div>`}
+function pJuegos(){
+ return `<div class="eyebrow">Mis juegos</div><div class="card"><div class="row"><div class="grow"><div class="h3">Toca para jugar</div><div class="sub">Mantén pulsado para configurar</div></div><button class="btn o s" data-act="addGame">+ Añadir</button></div><div style="height:14px"></div>
+  ${S.games.length?`<div class="games">${S.games.map(gameTile).join("")}</div>`:`<div class="muted">No hay juegos detectados. Toca «Añadir» y elige cualquiera de tus apps.</div>`}</div>
+  <div class="eyebrow">En partida</div><div class="card">
+  ${togRow("Game Space flotante","Burbuja redonda: perfil, limpiar, resolución y FPS",S.gs,"gs")}<div class="hr"></div>
+  ${togRow("Contador de FPS","Frames reales del sistema, arrastrable",S.fps,"fps")}<div class="hr"></div>
+  ${togRow("No molestar en partida","Silencia notificaciones y llamadas",S.dnd,"dnd")}</div>
+  <div class="eyebrow">Resolución global</div><div class="card"><div class="sub" style="margin:0 0 12px">Menos píxeles = más FPS. Afecta a todo el teléfono hasta que restaures.</div>
+  <div class="chips c5">${[100,90,80,70,60].map(p=>`<button class="chip" data-act="res" data-p="${p}">${p}%</button>`).join("")}</div></div>
+  <div class="eyebrow">Free Fire</div>${sensCard()}`}
+function pSistema(){
+ const risk={0:["Seguro","var(--ok)"],1:["Moderado","var(--warn)"],2:["Extremo","var(--bad)"]};
+ const byId=Object.fromEntries(S.tweaks.map(t=>[t.id,t]));
+ return `<div class="eyebrow">Perfiles rápidos</div><div class="acts" style="margin-bottom:0">${S.profiles.map(p=>`<button class="act" data-act="profile" data-n="${esc(p.name)}"><b class="disp" style="font-size:14px">${esc(p.name)}</b><small>${esc(p.desc)}</small></button>`).join("")}</div>`+
+ S.groups.map(g=>`<div class="eyebrow">${esc(g.title)}</div><div class="card" style="padding:6px 18px">${g.ids.map((id,i)=>{const t=byId[id],r=risk[t.risk];
+  return (i?'<div class="hr"></div>':"")+`<div class="trow"><div class="grow"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small><span class="risk" style="color:${r[1]}">${r[0]} · +${t.boost}%</span></div><button class="tg ${t.on?"on":""}" role="switch" aria-checked="${t.on}" data-act="tweak" data-id="${t.id}"></button></div>`}).join("")}</div>`).join("")+
+ `<div style="height:6px"></div><button class="btn d" data-act="restore">Restaurar valores de fábrica</button><div class="foot">Nada toca el bootloader ni las particiones. Todo es reversible.</div>`}
+const THEMES=[["Menta","#3DDC84"],["Violeta","#B38CFF"],["Plata","#D5D8E0"],["Azul","#6CB6FF"],["Coral","#FF7A66"],["Ámbar","#FFC857"]];
+function conn(t,s,ok){return `<div class="chk"><span class="dot ${ok?"ok":"off"}"></span><div class="grow"><b>${t}</b><small style="color:${ok?"var(--ok)":"var(--tx3)"}">${s}</small></div></div>`}
+function pPerfil(){const u=S.user;
+ return `<div class="card"><div class="row"><div class="avl">${esc((u||"A")[0].toUpperCase())}</div><div class="grow"><div class="h3" style="font-size:17px">${esc(u||"Tu nombre de usuario")}</div><div class="sub">${esc(S.dev.name)} · tier ${S.dev.tier}</div></div></div><div style="height:14px"></div><button class="btn t" data-act="name">${u?"Cambiar nombre":"Poner mi nombre"}</button></div>
+ <div class="eyebrow">Color de la app</div><div class="card"><div class="swatches">${THEMES.map(([n,h])=>`<button class="sw ${h.toLowerCase()===S.accent.toLowerCase()?"on":""}" style="background:${h}" data-act="accent" data-h="${h}" aria-label="${n}">${h.toLowerCase()===S.accent.toLowerCase()?ico("check"):""}</button>`).join("")}</div></div>
+ <div class="eyebrow">Conexión</div><div class="card" style="padding:6px 18px">
+  ${conn("Shizuku",!S.shizuku.installed?"No instalado":!S.shizuku.running?"Instalado · sin iniciar":!S.shizuku.granted?"En marcha · falta autorizar":"Conectado",S.mode==="SHIZUKU")}<div class="hr"></div>
+  ${conn("Depuración inalámbrica",S.adb.connected?"Conectada":S.adb.paired?"Emparejada · sin conexión":"Sin emparejar",S.adb.connected)}<div class="hr"></div>
+  ${conn("Root",S.root?"Disponible":"No detectado",S.root)}</div>
+  <button class="btn t" data-act="connect" style="margin-bottom:12px">Guía paso a paso</button>
+ <div class="eyebrow">Perfil de ajustes</div><div class="acts"><button class="btn o" data-act="export">Exportar</button><button class="btn o" data-act="import">Importar</button></div>
+ <div class="eyebrow">Registro</div><div class="card"><div class="log">${S.log.length?esc(S.log.slice(-40).join("\n")):"Aún no hay actividad."}</div></div>
+ <div class="acts"><button class="btn o" data-act="copyLog">Copiar registro</button><button class="btn o" data-act="clearLog">Borrar</button></div>
+ <div class="eyebrow">Contacto del equipo</div>
+ <button class="contact" data-act="wa" data-n="523326096546"><div class="grow"><b class="disp" style="font-size:14px">PatoModzX</b><div class="sub">Creador · +52 1 33 2609 6546</div></div><span style="color:var(--ac);font-weight:600">WhatsApp</span></button>
+ <button class="contact" data-act="wa" data-n="527443581230"><div class="grow"><b class="disp" style="font-size:14px">DacenaModzX</b><div class="sub">Administrador · +52 744 358 1230</div></div><span style="color:var(--ac);font-weight:600">WhatsApp</span></button>
+ <div class="foot">ARGENTUM 2.1 · © 2026 PatoModzX · Team ModzX<br>Todos los derechos reservados. Free Fire es marca de Garena; Android, de Google.<br>INTERNET solo para tu ADB local (127.0.0.1): no se envían datos.</div>`}
+
+/* ───────────────────────── hojas ───────────────────────── */
+function openSheet(key,title,sub,body,footer){
+ sheetKey=key;const sh=$("#sheet");
+ sh.innerHTML=`<div class="grab"></div><div class="hd"><h2 class="disp">${title}</h2>${sub?`<div class="sub">${sub}</div>`:""}</div><div class="bd">${body}</div>${footer?`<div class="ft">${footer}</div>`:""}`;
+ requestAnimationFrame(()=>{sh.classList.add("on");$("#veil").classList.add("on")});
+}
+function closeSheet(){sheetKey="";$("#sheet").classList.remove("on");$("#veil").classList.remove("on")}
+function sConnect(){
+ const sh=S.shizuku,wl=[
+  "Conéctate a una red WiFi.","Activa las Opciones de desarrollador: Ajustes → Acerca del teléfono → toca 7 veces «Número de compilación».",
+  "En Opciones de desarrollador activa «Depuración inalámbrica».","Toca «Iniciar emparejamiento» aquí abajo: te saldrá una notificación de ARGENTUM.",
+  "En Depuración inalámbrica toca «Emparejar dispositivo con código de vinculación». Aparece un código de 6 dígitos.","Baja la barra de notificaciones, toca «Introducir código» y escríbelo. ¡Listo! Se conecta solo."];
+ const sLabel=S.mode==="SHIZUKU"?"Shizuku listo ✓":!sh.installed?"Instalar Shizuku":!sh.running?"Abrir Shizuku":!sh.granted?"Autorizar ARGENTUM":"Shizuku listo ✓";
+ openSheet("connect","Conectar el motor","Android no deja a una app cambiar ajustes sin permiso de shell. Elige una forma (se hace una sola vez):",
+ `<div class="card soft"><div class="h3">Opción 1 · Shizuku</div><div class="status" style="color:${S.mode==="SHIZUKU"?"var(--ok)":"var(--warn)"}">${S.mode==="SHIZUKU"?"Conectado ✓":!sh.installed?"No está instalado":!sh.running?"Instalado, sin iniciar":"En marcha, falta autorizar"}</div>
+  <div class="step"><i>1</i><span>Instala Shizuku (Play Store).</span></div><div class="step"><i>2</i><span>Ábrelo y toca «Iniciar» (usa depuración inalámbrica o root).</span></div><div class="step"><i>3</i><span>Vuelve aquí y toca «Autorizar ARGENTUM».</span></div>
+  <div style="height:10px"></div><button class="btn f" data-act="shizuku">${sLabel}</button></div>
+  <div class="card soft"><div class="h3">Opción 2 · Depuración inalámbrica</div><div class="sub" style="margin-bottom:8px">Sin PC y sin Shizuku. Android 11 o superior.</div>
+  ${wl.map((t,i)=>`<div class="step"><i>${i+1}</i><span>${t}</span></div>`).join("")}
+  <div class="status" id="pairSt">Estado: ${S.adb.connected?"conectada ✓":esc(S.pairStatus)}</div>
+  <button class="btn o" data-act="devset" style="margin-top:6px">1 · Abrir Opciones de desarrollador</button>
+  <button class="btn f" data-act="pair" style="margin-top:8px">2 · Iniciar emparejamiento</button>
+  ${S.adb.paired?`<button class="btn t" data-act="reconnect" style="margin-top:8px">Reconectar (ya emparejado)</button>`:""}</div>
+  <div class="card soft"><div class="h3">Opción 3 · Root</div><div class="sub" style="margin-top:6px">${S.root?"Detectado ✓ — ARGENTUM ya puede aplicar todo.":"Si tu teléfono tiene root, acepta el aviso de superusuario cuando aparezca."}</div></div>`,
+ `<button class="btn t" data-act="close">Listo</button>`);
+}
+function sGame(pkg){
+ const g=S.games.find(x=>x.pkg===pkg);if(!g)return;const c=S.gameCfg[pkg]||{res:0,mode:0,fps:0};
+ const chips=(arr,sel,key,cols)=>`<div class="chips ${cols}">${arr.map((l,i)=>`<button class="chip ${i===sel?"on":""}" data-act="gcfg" data-k="${key}" data-i="${i}" data-pkg="${esc(pkg)}">${l}</button>`).join("")}</div>`;
+ const ff=/dts\.freefire/.test(pkg),v=S.sens[0];
+ openSheet("game:"+pkg,esc(g.name),"Ajustes solo para este juego",
+ `<div class="card soft"><div class="row"><div class="gico" style="margin:0;width:64px;height:64px;${g.icon?`background-image:url(data:image/png;base64,${g.icon})`:""}">${g.icon?"":esc(g.name[0])}</div><div class="grow"><div class="h3">${esc(g.name)}</div><div class="sub">${S.dev.sdk>=31?"Game Mode de Android disponible":"Android "+esc(S.dev.android)+": usa la resolución global"}</div></div></div></div>
+  <div class="eyebrow" style="color:var(--ac)">Resolución y escala</div><div class="sub" style="margin:-4px 6px 10px">Cuántos píxeles dibuja este juego. Menos píxeles = más FPS y menos calor.</div>${chips(["Predet.","Nativa","90%","80%","70%","60%"],c.res,"res","c3")}
+  <div class="eyebrow" style="color:var(--ac)">Modo de juego</div>${chips(["Auto","Rendimiento","Estándar","Batería"],c.mode,"mode","c2")}
+  <div class="eyebrow" style="color:var(--ac)">FPS de este juego</div><div class="sub" style="margin:-4px 6px 10px">Es un objetivo: el panel, el calor y el juego deciden. No se asegura llegar exacto.</div>${chips(["Predet.","30","45","60","90","120"],c.fps,"fps","c3")}
+  ${ff?`<div class="eyebrow" style="color:var(--ac)">Sensibilidad para tu equipo</div><div class="card soft" style="padding:10px 18px">${S.sensLabels.map((l,i)=>`<div class="row" style="padding:8px 0"><span class="grow sub" style="margin:0">${l}</span><b class="disp" style="font-size:14px">${v[i]}</b></div>`).join("")}</div>`:""}
+  <button class="btn t" data-act="verifyGame" data-pkg="${esc(pkg)}" style="margin:6px 0 10px">Verificar ahora</button>
+  <button class="btn o" data-act="restartGame" data-pkg="${esc(pkg)}">Reiniciar juego para aplicar</button>`,
+ `<button class="btn g" data-act="close" style="flex:1">Cancelar</button><button class="btn f" data-act="playGame" data-pkg="${esc(pkg)}" style="flex:1.6">▶ Jugar</button>`);
+}
+function sAdd(){
+ openSheet("add","Añadir un juego","Elige cualquier app para tratarla como juego",`<div id="appList" class="muted" style="padding:14px 4px">Buscando apps…</div>`);
+ setTimeout(()=>{let apps=[];try{apps=JSON.parse(call("listApps"))}catch(e){}
+  $("#appList").outerHTML=apps.length?apps.map(a=>`<button class="lrow" style="width:100%;text-align:left" data-act="pickApp" data-pkg="${esc(a.pkg)}" data-n="${esc(a.name)}">
+   <div class="gico" style="margin:0;width:42px;height:42px;border-radius:13px;font-size:16px;${a.icon?`background-image:url(data:image/png;base64,${a.icon})`:""}">${a.icon?"":esc(a.name[0])}</div><b class="grow" style="font-weight:600">${esc(a.name)}</b><span style="color:var(--ac)">${ico("plus")}</span></button>`).join(""):`<div class="muted">No encontré apps disponibles.</div>`},60);
+}
+function sName(){openSheet("name","Tu nombre de usuario","Se muestra en tu perfil",`<input id="nameIn" class="btn o" style="text-align:left;justify-content:flex-start;background:var(--s2);outline:none;min-height:56px" value="${esc(S.user)}" maxlength="24" placeholder="Ej. PatoModzX">`,`<button class="btn f" data-act="saveName">Guardar</button>`)}
+function sImport(){openSheet("import","Importar perfil","Pega el texto exportado",`<input id="impIn" class="btn o" style="text-align:left;justify-content:flex-start;background:var(--s2);outline:none;min-height:56px" placeholder="perfil base64">`,`<button class="btn f" data-act="doImport">Importar y aplicar</button>`)}
+function sConfirm(){openSheet("restore","Restaurar valores de fábrica","Todo vuelve a como Android lo trae",`<div class="sub">Se desactivan todos los ajustes de ARGENTUM y se restaura la resolución nativa.</div>`,`<button class="btn g" data-act="close" style="flex:1">Cancelar</button><button class="btn d" data-act="doRestore" style="flex:1">Restaurar</button>`)}
+
+/* ───────────────────────── análisis ───────────────────────── */
+function scan(done){
+ const d=S.dev,st=[`Leyendo ${d.name}…`,`Panel: hasta ${d.hz} Hz`,`Memoria: ${d.ramGb} GB · tier ${d.tier}`,`Procesador: ${d.soc}`,`Comprobando el motor (${S.modeLabel})…`,"Calculando el mejor perfil…","Aplicando ajustes…"];
+ const el=$("#scan"),tx=$("#scanTx"),bar=$("#scanBar");el.classList.add("on");let i=0;
+ const step=()=>{tx.textContent=st[i];bar.style.width=Math.round((i+1)/st.length*100)+"%";i++;
+  if(i<st.length)setTimeout(step,430);else setTimeout(()=>{el.classList.remove("on");bar.style.width="0";done()},500)};
+ step();
+}
+
+/* ───────────────────────── AR-IA ───────────────────────── */
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ\s]/g," ").replace(/\s+/g," ").trim();
+function lev(a,b){if(a===b)return 0;if(Math.abs(a.length-b.length)>1)return 9;const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];}for(let j=0;j<=b.length;j++)m[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function hit(toks,text,kw){ // kw puede ser palabra suelta (con tolerancia a errores) o frase
+ if(kw.includes(" "))return text.includes(kw);
+ for(const t of toks){if(t===kw||(kw.length>=4&&t.startsWith(kw))||(kw.length>=5&&t.length>=5&&lev(t,kw)<=1))return true}return false}
+const mem={last:null,game:null,turns:0};
+const D=()=>S.dev;
+const GAMES={"free fire":"Free Fire","freefire":"Free Fire","codm":"CODM","call of duty":"CODM","pubg":"PUBG Mobile","mobile legends":"Mobile Legends","mlbb":"Mobile Legends","wild rift":"Wild Rift","genshin":"Genshin Impact","roblox":"Roblox","minecraft":"Minecraft","fortnite":"Fortnite","brawl":"Brawl Stars","clash":"Clash Royale","among":"Among Us"};
+const INTENTS=[
+ {id:"hola",k:["hola","buenas","hey","ola","saludos","buen dia","buenos dias","buenas tardes","buenas noches","que onda","que tal","quiubo","wenas"],w:3,short:true,
+  r:()=>`${pick(["¡Buenas","¡Hola","¡Qué onda","¡Hey"])}${S.user?", "+S.user:""}! ${pick(["Soy AR-IA, tu compa del teléfono.","Aquí AR-IA, lista para ayudarte.","Qué gusto verte por aquí."])} Puedo con lag, batería, calor, almacenamiento, WhatsApp, juegos o con cómo usar ARGENTUM. ¿Qué te pasa?`},
+ {id:"estas",k:["como estas","como te va","como andas","todo bien","que haces","que cuentas"],w:3,
+  r:()=>pick(["Con la batería al 100% y sin lag, como me gusta 😄 ¿Y tú? ¿Qué quieres mejorar hoy en tu teléfono?","Súper, gracias por preguntar. Yo vivo dentro de tu teléfono y no gasto ni un dato. ¿En qué te echo la mano?"])},
+ {id:"gracias",k:["gracias","grax","te pasaste","genial","excelente","buenisimo","chido","perfecto","gracias"],w:3,short:true,
+  r:()=>pick(["¡Para eso estoy! Si algo más se pone raro, aquí ando.","De nada 🙌 Si ARGENTUM te ayudó, pásale el APK original a tus cuates.","Con gusto. Cualquier otra duda me dices."])},
+ {id:"quien",k:["quien eres","que eres","eres una ia","eres un bot","eres real","como te llamas","tu nombre","quien te hizo","quien te creo","quien te programo"],w:4,
+  r:()=>"Soy AR-IA, el asistente de ARGENTUM. Corro 100% dentro de tu teléfono: sin nube, sin cuentas y sin espiarte. Me hicieron PatoModzX y Team ModzX. Sé de rendimiento, batería, apps, almacenamiento y juegos como Free Fire, CODM o PUBG, y platico de lo que se pueda."},
+ {id:"chiste",k:["chiste","cuentame algo","hazme reir","algo gracioso","dime un chiste","broma"],w:4,
+  r:()=>pick(["¿Por qué el teléfono fue al psicólogo? Porque tenía demasiadas pestañas abiertas… y ninguna soltaba. 😅","Mi consejo de hoy: el único «modo avión» que de verdad funciona para el lag es cerrar WhatsApp Web.","¿Sabes qué le dijo la batería al cargador? «Sin ti me apago… pero con calor me enojo».","Llevo años diciendo «reinicia el teléfono» y sigue siendo el mejor consejo del mundo."])},
+ {id:"aburro",k:["aburrido","me aburro","aburrida","recomiendame","que juego","que juego me recomiendas","algo para jugar"],w:3,
+  r:()=>{const t=D().tier;return `Te armo algo según tu ${D().name} (tier ${t}): ${t==="S"||t==="A"?"aguantas lo que quieras: Genshin, CODM en 90 FPS o Free Fire MAX.":t==="B"?"CODM, Free Fire y Mobile Legends corren muy bien con el perfil Rendimiento.":"Free Fire normal, Mobile Legends o Among Us van fluidos; evita las versiones MAX o Ultra."} Y antes de jugar, un «Optimizar ahora» no hace daño. ¿Cuál te late?`}},
+ {id:"lag",k:["lag","laguea","lagueo","lento","tirones","trabado","se traba","se pega","se congela","va lento","fps","stutter","pesado","va mal","no corre"],w:3,
+  r:()=>{const d=D(),g=mem.game?` en ${mem.game}`:"";return `Vamos a quitarte ese lag${g}. Plan para tu ${d.name} (${d.ramGb} GB · ${d.hz} Hz):\n1. Conecta el motor (barra de abajo) y toca «Optimizar ahora».\n2. En Juegos, mantén pulsado el juego y baja la resolución a 80% o 70%.\n3. Si el FPS sube y baja, fíjalo en ${d.hz>=90?"60 o 90":"60"}.\n4. Toca «Matar procesos» antes de jugar.\n5. WiFi 5 GHz mejor que datos.\n6. Si el teléfono se calienta, el SoC se frena solo: quita la funda y baja el brillo.\n¿En qué juego te pasa? Así afino los números.`}},
+ {id:"sens",k:["sensibilidad","sens","sensi","mira","apuntar","punto rojo","dpi","config","configuracion"],w:3,
+  r:(q)=>{const st=/agres|rush|ofens/.test(q)?1:/preci/.test(q)?2:/franco|awm|sniper/.test(q)?3:0,v=S.sens[st],n=["equilibrada","rush","precisa","francotirador"][st];
+   return `Sensibilidad ${n} para tu ${D().name} (tier ${D().tier}):\n\n`+S.sensLabels.map((l,i)=>`• ${l}: ${v[i]}`).join("\n")+`\n\nFree Fire → Ajustes → Sensibilidad. Pruébala en Entrenamiento y sube o baja de 5 en 5. También me puedes pedir «agresiva», «precisa» o «francotirador».`}},
+ {id:"disparo",k:["boton de disparo","disparo","tamano del boton","fire button","botones"],w:3,
+  r:()=>`Para tu ${D().name} el botón de disparo ideal ronda ${S.sens[0][6]}. Gama baja 44-46, media 36-40, alta 30-34. Usa tamaño fijo, no adaptativo, y deja el pulgar siempre cerca.`},
+ {id:"bateria",k:["bateria","batería","dura poco","se descarga","se acaba","carga","cargador","consumo","gasta"],w:3,
+  r:()=>`Para estirar la batería:\n• Brillo al 50-60%: el panel es lo que más gasta.\n• Perfil «Ahorro» de ARGENTUM (radios en silencio, sin sondeos).\n• Cierra apps de red en segundo plano.\n• El modo ahorro de día sí; mientras juegas no (recorta la CPU).\n• Si la batería se hincha o se calienta sin usarla, llévala a servicio.\n¿La batería baja rápido siempre o solo jugando?`},
+ {id:"calor",k:["calienta","caliente","temperatura","sobrecalienta","hierve","quema","calor"],w:3,
+  r:()=>"El calor es el enemigo número uno del FPS: a más de 42 °C el chip se frena solo.\n• Quita la funda al jugar.\n• Brillo al 50-60% y no cargues mientras juegas.\n• Prefiere el perfil Rendimiento al Extremo en sesiones largas.\n• Baja la resolución del juego a 80%.\n• Si calienta en reposo, mira Ajustes → Batería: algo está consumiendo CPU escondido."},
+ {id:"whatsapp",k:["whatsapp","wasap","wa pesa","mensajes","telegram","chats"],w:3,
+  r:()=>"WhatsApp suele ser lo que más pesa. Ajustes → Apps → WhatsApp → Almacenamiento → Borrar CACHÉ (nunca «Borrar datos» sin copia). Dentro de WhatsApp: Almacenamiento y datos → Administrar almacenamiento, ordena por tamaño y borra los videos reenviados."},
+ {id:"cierra",k:["se cierra","cierran","crash","detenido","se sale","falla la app","se reinicia","se apaga solo","no abre"],w:3,
+  r:()=>"Apps que se cierran solas:\n1. Borra la caché de esa app.\n2. Libera RAM: «Matar procesos» en Inicio.\n3. Actualiza la app y reinicia el teléfono (sí, funciona).\n4. Si empezó tras una actualización: borra la caché de «Android System WebView».\nSi es un juego y solo pasa tras un rato, es calor o RAM: baja resolución y cierra lo demás."},
+ {id:"espacio",k:["almacenamiento","espacio","memoria llena","llena","no cabe","galeria","fotos pesan"],w:3,
+  r:()=>"Para liberar espacio:\n• Ajustes → Almacenamiento → Archivos, ordena por tamaño.\n• WhatsApp suele ser el 80% (mira mi consejo de WhatsApp).\n• En Inicio toca «Liberar caché».\n• Videos 4K viejos, descargas y APKs ya instalados.\n• Pasa fotos y videos a la nube o a una SD, no apps."},
+ {id:"shizuku",k:["shizuku"],w:5,r:()=>"Shizuku es la forma más cómoda:\n1. Instálalo (Play Store).\n2. Ábrelo y toca «Iniciar» (por depuración inalámbrica o root).\n3. En ARGENTUM, barra «Conectar» → «Autorizar ARGENTUM».\nDespués los ajustes se aplican de verdad, sin PC."},
+ {id:"adb",k:["depuracion inalambrica","depuracion","adb","emparejar","emparejamiento","pairing","codigo de vinculacion","conectar motor","como conecto","no se aplica","no se aplican","no funciona","no activa","no cambia","no hace nada"],w:4,
+  r:()=>"Si los ajustes no se aplican es que falta el motor. Sin PC:\n1. WiFi conectado.\n2. Ajustes → Acerca del teléfono → toca 7 veces «Número de compilación».\n3. Opciones de desarrollador → activa «Depuración inalámbrica».\n4. Aquí: barra «Conectar» → «Iniciar emparejamiento».\n5. En Depuración inalámbrica toca «Emparejar con código».\n6. Baja las notificaciones, toca «Introducir código» y escribe los 6 dígitos.\nSolo se hace una vez. ¿Quieres que te abra la guía?"},
+ {id:"root",k:["root","rootear","magisk","superusuario"],w:4,r:()=>"Con root ARGENTUM lo detecta solo. Sin root usa Shizuku o depuración inalámbrica: para estos ajustes son equivalentes. No necesitas rootear."},
+ {id:"codm",k:["codm","call of duty","cod mobile"],w:4,r:()=>"CODM: multijugador a 60 FPS estables vale más que 90 inestables. En BR competitivo, calidad Baja y FPS Alto. Sube la sensibilidad 1 punto por semana. Con ARGENTUM: perfil Rendimiento y resolución 80% desde Juegos."},
+ {id:"pubg",k:["pubg"],w:4,r:()=>"PUBG Mobile: gráficos Suave + FPS Extremo es el punto competitivo. Anti-aliasing apagado en gama baja y media. Si se cierra solo, es calor o RAM: baja la resolución y mata procesos antes de entrar."},
+ {id:"moba",k:["mobile legends","mlbb","wild rift","moba","league"],w:4,r:()=>"En MOBAs importa más la fluidez y la latencia que los gráficos. Activa el modo de alta tasa de frames, mata procesos antes de la partida y no juegues con menos del 20% de batería: el ahorro recorta la CPU."},
+ {id:"ffmax",k:["free fire max","ff max","max o normal","free fire normal"],w:5,r:()=>"Free Fire y Free Fire MAX son la misma cuenta y el mismo matchmaking. En gama baja juega el normal (más FPS y menos RAM). En gama alta, el MAX con los filtros HD apagados."},
+ {id:"ff",k:["free fire","freefire","garena","ff"],w:3,r:()=>`Free Fire en tu ${D().name}: en Juegos, mantén pulsado Free Fire y pon resolución 80%, FPS ${D().hz>=90?"90":"60"} y modo Rendimiento. Abajo en esa misma pestaña tienes tus sensibilidades calculadas. ¿Quieres que te las diga aquí?`},
+ {id:"bluetooth",k:["bluetooth","audifonos","bocina","parlante"],w:3,r:()=>"Bluetooth: borra el emparejamiento y vuelve a emparejar (arregla el 90%). Si el audio se corta, suele ser interferencia de 2.4 GHz o batería baja del accesorio."},
+ {id:"camara",k:["camara","foto","fotos","video","grabar"],w:3,r:()=>"Cámara: toca para enfocar y baja un punto la exposición. De noche usa modo Noche y no el flash. Para video estable, 1080p a 60 con estabilización."},
+ {id:"actualiza",k:["actualizar","actualizacion","update","nueva version","android 14","android 15"],w:3,r:()=>"Actualizar Android: con más del 50% de batería y WiFi, y con copia de tus fotos antes. Si después fallan apps, borra la caché del WebView y reinicia."},
+ {id:"priv",k:["privacidad","permisos","rastrean","espiar","seguridad","virus"],w:3,r:()=>"ARGENTUM no tiene cuentas, anuncios ni analítica. Usa INTERNET solo para hablar con el ADB de tu propio teléfono (127.0.0.1). Para revisar permisos de otras apps: Ajustes → Privacidad → Gestor de permisos."},
+ {id:"contacto",k:["contacto","creador","soporte","patomodz","dacena","whatsapp del creador","hablar con alguien","humano"],w:4,r:()=>"Equipo ARGENTUM:\n• PatoModzX (creador): +52 1 33 2609 6546\n• DacenaModzX (admin): +52 744 358 1230\nLos botones de WhatsApp están en Perfil. Si reportas algo, adjunta el Registro."},
+ {id:"adios",k:["adios","bye","nos vemos","hasta luego","chao","me voy"],w:4,short:true,r:()=>pick(["¡Nos vemos! Que no te falte FPS 🏎️","Hasta luego. Cuando quieras aquí estoy.","Chao. ¡Mucha suerte en tus partidas!"])},
+];
+function answer(raw){
+ const q=norm(raw);if(!q)return"Escríbeme algo y te respondo.";
+ const toks=q.split(" ");
+ for(const k in GAMES){if(q.includes(k)){mem.game=GAMES[k];break}}
+ let best=null,bs=0;
+ for(const it of INTENTS){let s=0;for(const kw of it.k){if(hit(toks,q,norm(kw)))s+=it.w+(kw.includes(" ")?2:0)}
+  if(it.short&&toks.length>6)s-=3;if(s>bs){bs=s;best=it}}
+ // seguimiento: «¿y para codm?» reutiliza el tema anterior
+ if((!best||bs<3)&&mem.last&&/^(y |tambien|y si|y en|y para|y con|eso|ese|esa|y que)/.test(q)){best=INTENTS.find(i=>i.id===mem.last);bs=3}
+ if(best&&bs>=3){mem.last=best.id;mem.turns++;return best.r(q)}
+ // sin coincidencia: conversación abierta
+ mem.turns++;
+ if(toks.length<=2)return pick(["Cuéntame un poco más 🙂 ¿Es de lag, batería, calor, almacenamiento o de un juego?","No te cacho del todo. ¿Me das más detalle? Por ejemplo: «mi cel se traba en Free Fire»."]);
+ if(/\?$/.test(raw.trim()))return pick([`Buena pregunta${S.user?", "+S.user:""}. No tengo una respuesta exacta, pero te oriento si me dices si es de rendimiento, batería, apps o juegos. También puedes mandarle el caso a PatoModzX por WhatsApp (Perfil → Contacto).`,"Eso se sale un poco de mi terreno. Si lo conectas con el teléfono o un juego, ahí sí te saco de dudas. ¿Qué te gustaría mejorar?"]);
+ return pick(["Te leo. Para ayudarte mejor, ¿es algo de rendimiento, batería, calor, almacenamiento o de un juego?","Va. Cuéntame qué síntoma notas (se traba, se calienta, se acaba la batería…) y vemos qué hacer.","Anotado. ¿Quieres que revisemos lag, batería o la sensibilidad de tu juego?"]);
+}
+const SUG=["Mi cel se traba","Sensibilidad para mi equipo","Ahorrar batería","Se calienta mucho","WhatsApp pesa mucho","¿Cómo conecto Shizuku?","Depuración inalámbrica","Cuéntame un chiste"];
+let chatBooted=false;
+function bubble(t,me){const m=document.createElement("div");m.className="m "+(me?"me":"ai");m.textContent=t;$("#msgs").appendChild(m);$("#msgs").scrollTop=1e9}
+function openChat(){
+ const c=$("#chat");c.classList.add("on");$("#veil").classList.add("on");$("#veil").dataset.act="chatx";
+ const h=$("#aiHint");if(h)h.remove();call("seen","hint");
+ if(!chatBooted){chatBooted=true;
+  $("#sug").innerHTML=SUG.map(s=>`<button data-act="ask" data-q="${esc(s)}">${esc(s)}</button>`).join("");
+  setTimeout(()=>bubble(`¡Hola${S.user?", "+S.user:""}! Soy AR-IA 👋 Leí tu ${S.dev.name} (${S.dev.ramGb} GB · ${S.dev.hz} Hz). Pregúntame lo que quieras: lag, batería, calor, apps, juegos… o platicamos.`,false),150)}
+ setTimeout(()=>$("#chatIn").focus(),350);
+}
+function closeChat(){$("#chat").classList.remove("on");$("#veil").classList.remove("on");$("#veil").dataset.act="close";$("#chatIn").blur()}
+function ask(q){if(!q.trim())return;bubble(q,true);
+ const t=document.createElement("div");t.className="m ai typing";t.innerHTML="<i></i><i></i><i></i>";$("#msgs").appendChild(t);$("#msgs").scrollTop=1e9;
+ const a=answer(q);setTimeout(()=>{t.remove();bubble(a,false)},350+Math.min(900,a.length*3))}
+
+/* ───────────────────────── eventos ───────────────────────── */
+let holdT=0,held=false;
+document.addEventListener("pointerdown",e=>{const g=e.target.closest("[data-hold]");if(!g)return;held=false;clearTimeout(holdT);holdT=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(18);sGame(g.dataset.hold)},520)});
+["pointerup","pointercancel","pointermove"].forEach(t=>document.addEventListener(t,()=>clearTimeout(holdT)));
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=b.dataset;
+ if(a==="launch"&&held){held=false;return}
+ switch(a){
+  case"tab":go(d.id);break;
+  case"close":closeSheet();break;
+  case"chat":openChat();break;case"chatx":closeChat();break;
+  case"ask":ask(d.q);break;
+  case"connect":load();sConnect();break;
+  case"optimize":scan(()=>call("optimize"));break;
+  case"kill":call("kill");break;case"trim":call("trim");break;
+  case"notif":call("fixNotif");break;case"overlay":call("fixOverlay");break;
+  case"tweak":{const on=!b.classList.contains("on");b.classList.toggle("on",on);call("setTweak",d.id,on);break}
+  case"gs":case"fps":case"dnd":{const on=!b.classList.contains("on");b.classList.toggle("on",on);call("toggle",a,on);break}
+  case"profile":call("applyProfile",d.n);break;
+  case"restore":sConfirm();break;case"doRestore":closeSheet();call("restore");break;
+  case"res":document.querySelectorAll('[data-act="res"]').forEach(c=>c.classList.toggle("on",c===b));call("setRes",+d.p);break;
+  case"sensStyle":sensStyle=+d.i;render();break;
+  case"copySens":call("copy",S.sensText[sensStyle],"Sensibilidad copiada");break;
+  case"launch":call("launch",d.pkg);break;
+  case"addGame":sAdd();break;
+  case"pickApp":call("addGame",d.pkg,d.n);closeSheet();break;
+  case"gcfg":{const c=S.gameCfg[d.pkg]||(S.gameCfg[d.pkg]={res:0,mode:0,fps:0});c[d.k]=+d.i;
+   b.parentElement.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));saveCfg(d.pkg);break}
+  case"verifyGame":call("verifyGame",d.pkg);break;
+  case"restartGame":closeSheet();call("playGame",d.pkg,true);break;
+  case"playGame":closeSheet();call("playGame",d.pkg,false);break;
+  case"shizuku":call("shizuku");break;case"devset":call("devSettings");break;
+  case"pair":call("pair");break;case"reconnect":call("reconnect");break;
+  case"name":sName();break;case"saveName":call("setName",$("#nameIn").value.trim());closeSheet();break;
+  case"accent":call("setAccent",d.h);break;
+  case"export":call("exportProfile");break;case"import":sImport();break;
+  case"doImport":call("importProfile",$("#impIn").value.trim());closeSheet();break;
+  case"copyLog":call("copy",S.log.join("\n"),"Registro copiado");break;case"clearLog":call("clearLog");break;
+  case"wa":call("whatsapp",d.n);break;
+ }
+});
+$("#chatForm").addEventListener("submit",e=>{e.preventDefault();const i=$("#chatIn");const q=i.value;i.value="";ask(q)});
+window.__native=function(ev,p){
+ if(ev==="state"){clearTimeout(window.__rt);window.__rt=setTimeout(()=>{load();render();if(sheetKey==="connect")sConnect()},60)}
+ else if(ev==="toast")toast(p);
+ else if(ev==="pair"){const e=$("#pairSt");if(e)e.textContent="Estado: "+p}
+ else if(ev==="back"){if($("#chat").classList.contains("on"))closeChat();else if(sheetKey)closeSheet();else if(tab!=="inicio")go("inicio");else call("exit")}
+};
+/* arranque */
+$("#aiIco").innerHTML=ico("bot");$("#chatFace").innerHTML=ico("bot");$("#xIco").innerHTML=ico("close");$("#sendIco").innerHTML=ico("send");
+load();renderTabs();render();
+if(S&&!S.hintSeen){const h=document.createElement("div");h.id="aiHint";h.className="ai-hint";h.textContent="¿Dudas? Pregúntale a AR-IA 👋";document.body.appendChild(h);setTimeout(()=>h.remove(),6000)}
+call("ready");
+if(S&&S.firstRun)setTimeout(()=>{load();sConnect()},1100);
+</script>
+<!--EXTRA_JS-->
+</body>
+</html>

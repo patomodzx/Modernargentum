@@ -1,0 +1,11 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="optimize" android:enabled="true" android:icon="@drawable/ic_bolt" android:shortcutShortLabel="@string/sc_optimize" android:shortcutLongLabel="@string/sc_optimize_long">
+        <intent android:action="com.argentum.tuner.OPTIMIZE" android:targetPackage="com.argentum.tuner" android:targetClass="com.argentum.tuner.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="gamespace" android:enabled="true" android:icon="@drawable/ic_game" android:shortcutShortLabel="@string/sc_gs" android:shortcutLongLabel="@string/sc_gs_long">
+        <intent android:action="com.argentum.tuner.GAMESPACE" android:targetPackage="com.argentum.tuner" android:targetClass="com.argentum.tuner.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="cross" android:enabled="true" android:icon="@drawable/ic_cross" android:shortcutShortLabel="@string/sc_cross" android:shortcutLongLabel="@string/sc_cross_long">
+        <intent android:action="com.argentum.tuner.CROSSHAIR" android:targetPackage="com.argentum.tuner" android:targetClass="com.argentum.tuner.MainActivity" />
+    </shortcut>
+</shortcuts>

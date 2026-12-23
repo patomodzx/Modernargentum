@@ -16,6 +16,7 @@ import java.util.List;
 
 /** Persistencia real de ARGENTUM: juegos, perfiles, partidas, memoria de IA, tweaks y eventos. */
 public final class ArgentumDb {
+    static final int DB_VERSION = 2;
     private static ArgentumDb INSTANCE;
     private final Helper helper;
 
@@ -24,7 +25,7 @@ public final class ArgentumDb {
     }
     public static class Config {
         public String gameId, fluidity = "off", aiMode = "off", mode = "auto", renderer = "default", plugins = "";
-        public int dpi, fpsCap, resScale = 80, fixedRes = 1;
+        public int dpi, fpsCap, resScale = 100, fixedRes = 1;
     }
     public static class Session {
         public String gameId, fluidity, aiMode, tweak; public float avgFps, low1, heat;
@@ -36,6 +37,7 @@ public final class ArgentumDb {
 
     private static final String[] SEED = {
         "freefire|Free Fire|com.dts.freefireth|fps|#FF7A18",
+        "freefiremax|Free Fire MAX|com.dts.freefiremax|fps|#FFB020",
         "codm|Call of Duty: Mobile|com.activision.callofduty.shooter|fps|#4ADE80",
         "pubg|PUBG Mobile|com.tencent.ig|battle|#F2C14E",
         "minecraft|Minecraft|com.mojang.minecraftpe|sandbox|#84CC16",
@@ -62,7 +64,7 @@ public final class ArgentumDb {
     private SQLiteDatabase w() { return helper.getWritableDatabase(); }
 
     private static class Helper extends SQLiteOpenHelper {
-        Helper(Context c) { super(c, "argentum.db", null, 1); }
+        Helper(Context c) { super(c, "argentum.db", null, DB_VERSION); }
         @Override public void onCreate(SQLiteDatabase d) {
             d.execSQL("CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, name TEXT, pkg TEXT, genre TEXT, color TEXT, custom INTEGER DEFAULT 0)");
             d.execSQL("CREATE TABLE IF NOT EXISTS configs (game_id TEXT PRIMARY KEY, fluidity TEXT, ai_mode TEXT, mode TEXT, renderer TEXT, plugins TEXT, dpi INTEGER, fps_cap INTEGER, res_scale INTEGER, fixed_res INTEGER)");
@@ -72,7 +74,13 @@ public final class ArgentumDb {
             d.execSQL("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, ts INTEGER)");
             d.execSQL("CREATE TABLE IF NOT EXISTS hugo (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT, detail TEXT, ts INTEGER)");
         }
-        @Override public void onUpgrade(SQLiteDatabase d, int o, int n) { onCreate(d); }
+        @Override public void onUpgrade(SQLiteDatabase d, int o, int n) {
+            onCreate(d); // crea lo que falte (p. ej. "hugo" en instalaciones antiguas)
+            if (o < 2) {
+                // El valor por defecto antiguo (80%) reducía la resolución al abrir cualquier juego.
+                d.execSQL("UPDATE configs SET res_scale=100 WHERE res_scale=80 AND fixed_res=1");
+            }
+        }
     }
 
     // ---------- juegos ----------
@@ -83,7 +91,7 @@ public final class ArgentumDb {
         ContentValues c = new ContentValues();
         c.put("game_id", id); c.put("fluidity", "off"); c.put("ai_mode", "off"); c.put("mode", "auto");
         c.put("renderer", "default"); c.put("plugins", ""); c.put("dpi", 0); c.put("fps_cap", 0);
-        c.put("res_scale", 80); c.put("fixed_res", 1);
+        c.put("res_scale", 100); c.put("fixed_res", 1);
         w().insertWithOnConflict("configs", null, c, SQLiteDatabase.CONFLICT_IGNORE);
     }
 

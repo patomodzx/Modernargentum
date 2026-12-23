@@ -108,7 +108,7 @@ public class AxManagerActivity extends Activity {
 
     private void buildOverview(int idx) {
         LinearLayout card = Ui.card(this);
-        card.addView(Ui.text(this, "Desbloqueo y herramientas rapidas", 16, Ui.SOFT, true));
+        card.addView(Ui.text(this, "Desbloqueo y herramientas rápidas", 16, Ui.SOFT, true));
         card.addView(Ui.body(this, "Usa privilegios Shell/Root para tareas que Android normalmente bloquea (sin depender solo de Shizuku)."));
         card.addView(Ui.button(this, "1 · Auto-conceder permisos a ARGENTUM", true, v -> runWork("Permisos ARGENTUM", () -> AxManager.selfUnlockAll(this))));
         card.addView(Ui.button(this, "2 · Desbloquear /Android/data y /obb", false, v -> runWork("Data Unlocker", () -> AxManager.unlockDataBridge(this))));
@@ -168,7 +168,7 @@ public class AxManagerActivity extends Activity {
                     row.setOnLongClickListener(v -> {
                         if (e.isDir && currentPath.equals("/sdcard/Android/data")) {
                             new AlertDialog.Builder(this).setTitle(e.name)
-                                    .setItems(new String[]{"Ver tamano", "Limpiar cache", "Respaldar files/ a /sdcard/ARGENTUM"}, (d, w) -> {
+                                    .setItems(new String[]{"Ver tamano", "Limpiar caché", "Respaldar files/ a /sdcard/ARGENTUM"}, (d, w) -> {
                                         if (w == 0) runWork("Tamano", () -> AxManager.folderSummary(e.path));
                                         else if (w == 1) runWork("Cache limpia", () -> AxManager.cleanAppCache(this, e.path));
                                         else runWork("Backup", () -> AxManager.backupFolder(this, e.name));

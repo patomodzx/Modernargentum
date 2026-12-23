@@ -18,7 +18,7 @@ import com.argentum.app.db.ArgentumDb;
  * Motor de personalizacion total de ARGENTUM:
  * - 6 temas Glass / Cristal / Neon (Liquid Glass, Crystal Aurora, Neon Cyber, AMOLED, Cryo Ice, Diablo)
  * - 5 estilos de iconos (Crystal Glass, Neon Ring, Cyber Hex, Minimal Pill, Original)
- * - 4 animaciones de arranque de juego (Energy Cube, X-Neo Tunnel, Cryo Wave, Diablo Pulse)
+ * - 4 cinemáticas de arranque (Núcleo Nova, Hiperespacio, Matriz, Infierno)
  * - 5 filtros visuales Hunt Mode para el juego
  * - Generador de fondos de pantalla cristalizados (WallpaperManager) + acento del sistema via Shizuku
  */
@@ -67,10 +67,10 @@ public final class ThemeEngine {
     };
 
     public static final String[][] LAUNCH_FX = {
-        {"cube", "Energy Cube"},
-        {"tunnel", "X-Neo Tunnel"},
-        {"cryo", "Cryo Wave"},
-        {"diablo", "Diablo Pulse"},
+        {"nova", "Núcleo Nova"},
+        {"hyper", "Hiperespacio"},
+        {"matrix", "Matriz"},
+        {"inferno", "Infierno"},
         {"none", "Instantaneo"}
     };
 
@@ -106,7 +106,7 @@ public final class ThemeEngine {
     public static String iconStyle(Context c) { return p(c).getString("icon_style", "crystal"); }
     public static void setIconStyle(Context c, String s) { p(c).edit().putString("icon_style", s).apply(); }
 
-    public static String launchFx(Context c) { return p(c).getString("launch_fx", "cube"); }
+    public static String launchFx(Context c) { return p(c).getString("launch_fx", "nova"); }
     public static void setLaunchFx(Context c, String s) { p(c).edit().putString("launch_fx", s).apply(); }
 
     public static String lensFilter(Context c) { return p(c).getString("lens", "off"); }

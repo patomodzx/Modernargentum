@@ -41,7 +41,7 @@ public final class Notify {
 
     /**
      * Notificacion interactiva estilo Shizuku: permite escribir el codigo de 6 digitos
-     * directamente en la barra de notificaciones sin cerrar "Emparejar dispositivo con codigo".
+     * directamente en la barra de notificaciones sin cerrar "Emparejar dispositivo con código".
      */
     public static void startPairingReplyPrompt(Context ctx) {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);

@@ -33,7 +33,7 @@ public class QuickTileService extends TileService {
         if (on) Optimizer.optimize(this);
         else Optimizer.restore(this);
         getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putBoolean("on", on).apply();
-        Notify.session(this, on ? "Optimizacion rapida desde Ajustes rapidos" : "Ajustes restaurados desde Ajustes rapidos");
+        Notify.session(this, on ? "Optimización rápida desde Ajustes rapidos" : "Ajustes restaurados desde Ajustes rapidos");
         ArgentumDb.get(this).addEvent("Tile de ajustes rapidos", on ? "Optimizado" : "Restaurado");
         update();
     }

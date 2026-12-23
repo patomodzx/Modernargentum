@@ -6,13 +6,13 @@ import com.argentum.app.db.ArgentumDb;
 
 /** Copiloto IA local: prueba un cambio seguro por partida, mide y se queda con el mejor. */
 public final class AiCopilot {
+    /** La primera partida se mide sin tocar nada: sin referencia no se sabe si algo mejora. */
     public static final String[] TRIALS = {
-        "fluidity:balanced", "dpi:200", "fluidity:smooth", "mode:performance",
-        "dpi:300", "renderer:angle", "fluidity:max", "fpsCap:90"
+        "base:base", "mode:performance", "resScale:90", "fluidity:smooth", "fn:net_bg", "resScale:80", "fluidity:max", "fn:cached_limit"
     };
     public static final String[] LABELS = {
-        "Fluidez Equilibrado", "Mira 200 DPI", "Fluidez Fluido", "Modo Rendimiento",
-        "Mira 300 DPI", "Renderizador ANGLE", "Fluidez Maximo", "Limite 90 FPS"
+        "Sin cambios", "Modo rendimiento", "Resolución al 90 %", "Fluidez alta", "Red solo para el juego",
+        "Resolución al 80 %", "Fluidez máxima", "Menos apps en memoria"
     };
 
     private AiCopilot() {}
@@ -52,6 +52,8 @@ public final class AiCopilot {
             case "dpi": c.dpi = Integer.parseInt(p[1]); break;
             case "mode": c.mode = p[1]; break;
             case "renderer": c.renderer = p[1]; break;
+            case "resScale": c.resScale = Integer.parseInt(p[1]); c.fixedRes = 1; break;
+            case "fn": c.plugins = c.plugins.isEmpty() ? p[1] : c.plugins + "," + p[1]; break;
             case "fpsCap": c.fpsCap = Integer.parseInt(p[1]); break;
             default: break;
         }
@@ -76,7 +78,7 @@ public final class AiCopilot {
     public static String applyBest(Context c, String gameId) {
         ArgentumDb db = ArgentumDb.get(c);
         String best = db.memory(gameId).best;
-        if (best.isEmpty()) return "La IA aun no aprendio nada en este juego.";
+        if (best.isEmpty()) return "La IA aun no aprendió nada en este juego.";
         ArgentumDb.Config cfg = db.config(gameId);
         applyTrial(cfg, best);
         db.setConfig(cfg);
@@ -85,9 +87,10 @@ public final class AiCopilot {
 
     public static String recommend(Context c, String gameId) {
         ArgentumDb.Stats s = ArgentumDb.get(c).stats(gameId);
-        if (s.count == 0) return "Sin lectura todavia: juega una partida con Fluidez o Aprender activado.";
-        if (s.avgFps >= 85) return Math.round(s.avgFps) + " FPS de media. Puedes subir a Fluidez Maximo.";
-        if (s.avgFps >= 55) return Math.round(s.avgFps) + " FPS, 1% low " + Math.round(s.low1) + ". Prueba Fluidez Fluido o deja que la IA aprenda.";
-        return Math.round(s.avgFps) + " FPS: prueba Fluidez Equilibrado y Mira 200 DPI; la IA deshara el cambio si baja mas de 8%.";
+        if (s.count == 0) return "Todavía no he visto ninguna partida. Actívame, juega unos minutos y te digo.";
+        String base = Math.round(s.avgFps) + " FPS de media y " + Math.round(s.low1) + " en los peores momentos, en " + s.count + (s.count == 1 ? " partida. " : " partidas. ");
+        if (s.low1 < s.avgFps * 0.6f) return base + "El problema son los tirones, no la media: baja la resolución del juego un punto.";
+        if (s.avgFps < 50) return base + "Usa texturas ligeras o baja la resolución al 80 %.";
+        return base + "Va estable; no tocaría nada.";
     }
 }

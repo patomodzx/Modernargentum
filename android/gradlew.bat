@@ -70,6 +70,16 @@ goto fail
 
 set CLASSPATH=%APP_HOME%\gradle\wrapper\gradle-wrapper.jar
 
+@rem Si falta el .jar del wrapper, se descarga el oficial y se comprueba su huella.
+if exist "%CLASSPATH%" goto wrapperReady
+echo Descargando gradle-wrapper.jar...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol='Tls12'; Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradle/wrapper/gradle-wrapper.jar' -OutFile '%CLASSPATH%'; if ((Get-FileHash '%CLASSPATH%' -Algorithm SHA256).Hash -ne 'CB0DA6751C2B753A16AC168BB354870EBB1E162E9083F116729CEC9C781156B8') { Remove-Item '%CLASSPATH%'; exit 1 }"
+if not exist "%CLASSPATH%" (
+  echo No se pudo descargar gradle-wrapper.jar. Revisa tu conexion.
+  goto fail
+)
+:wrapperReady
+
 
 @rem Execute Gradle
 "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" org.gradle.wrapper.GradleWrapperMain %*

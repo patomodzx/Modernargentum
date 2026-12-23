@@ -74,15 +74,28 @@ public final class Ui {
         return new RippleDrawable(ColorStateList.valueOf(rippleColor), content, null);
     }
 
+    /** Solo anima la primera vez que se pinta la pantalla; al refrescarla no parpadea. */
     public static void animateIn(View v, int index) {
+        android.view.ViewParent p = v.getParent();
+        while (p != null && !(p instanceof ScrollView)) p = p.getParent();
+        if (p != null) {
+            ScrollView host = (ScrollView) p;
+            long now = android.os.SystemClock.uptimeMillis();
+            if (!(host.getTag() instanceof Long)) host.setTag(now);
+            else if (now - (Long) host.getTag() > 600) return;
+        }
         v.setAlpha(0f);
-        v.setTranslationY(28f);
+        v.setTranslationY(dp(v.getContext(), 22));
+        v.setScaleX(0.965f);
+        v.setScaleY(0.965f);
         v.animate()
                 .alpha(1f)
                 .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
                 .setStartDelay(Math.min(index, 8) * 36L)
                 .setDuration(320L)
-                .setInterpolator(new DecelerateInterpolator(1.6f))
+                .setInterpolator(new DecelerateInterpolator(2.2f))
                 .start();
     }
 
@@ -140,7 +153,7 @@ public final class Ui {
 
     public static TextView text(Context c, String s, float size, int color, boolean bold) {
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(Lang.t(c, s));
         t.setTextSize(size);
         t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -165,7 +178,7 @@ public final class Ui {
     public static Button button(Context c, String label, boolean primary, View.OnClickListener click) {
         ThemeEngine.Theme th = ThemeEngine.current(c);
         Button b = new Button(c);
-        b.setText(label);
+        b.setText(Lang.t(c, label));
         b.setTextColor(INK);
         b.setAllCaps(false);
         b.setTextSize(14.5f);
@@ -175,6 +188,7 @@ public final class Ui {
         d.setCornerRadius(dp(c, 26));
         if (!primary) d.setStroke(dp(c, 1), th.stroke);
         b.setBackground(ripple(Color.parseColor("#44FFFFFF"), d));
+        if (primary) b.setForeground(new Fx.Shine(dp(c, 26)));
         b.setPadding(dp(c, 14), dp(c, 8), dp(c, 14), dp(c, 8));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         p.setMargins(0, dp(c, 4), 0, dp(c, 4));
@@ -194,7 +208,17 @@ public final class Ui {
     }
 
     public static LinearLayout row(Context c) {
-        LinearLayout l = new LinearLayout(c);
+        // En una fila, los botones de ancho completo se reparten el espacio (antes solo se veía el primero).
+        LinearLayout l = new LinearLayout(c) {
+            @Override public void addView(View child, int index, android.view.ViewGroup.LayoutParams params) {
+                if (child instanceof Button && params != null && params.width == android.view.ViewGroup.LayoutParams.MATCH_PARENT) {
+                    LayoutParams p = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
+                    p.setMargins(dp(c, 3), dp(c, 4), dp(c, 3), dp(c, 4));
+                    params = p;
+                }
+                super.addView(child, index, params);
+            }
+        };
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
         l.setPadding(0, dp(c, 4), 0, dp(c, 4));
@@ -394,34 +418,12 @@ public final class Ui {
             cv.drawText("ARGENTUM", dp(getContext(), 2), h / 2f + dp(getContext(), 4), p);
             p.setColor(th.soft);
             p.setTextSize(dp(getContext(), 12));
-            cv.drawText("v19.0.0 · " + th.name + " · AX & Hugo", dp(getContext(), 2), h / 2f + dp(getContext(), 23), p);
+            cv.drawText("v" + version(getContext()) + " · " + th.name, dp(getContext(), 2), h / 2f + dp(getContext(), 23), p);
         }
     }
 
-    /** Fondo animado de cristales / Liquid Glass detras del contenido de toda la app. */
-    private static final class CrystalCanvasBg extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final ThemeEngine.Theme th;
-        CrystalCanvasBg(Context c) {
-            super(c);
-            th = ThemeEngine.current(c);
-        }
-        @Override protected void onDraw(Canvas cv) {
-            int w = getWidth(), h = getHeight();
-            p.setShader(new LinearGradient(0, 0, w, h, th.bgTop, th.bgBottom, Shader.TileMode.CLAMP));
-            cv.drawRect(0, 0, w, h, p);
-            p.setShader(null);
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(Color.argb(42, Color.red(th.accent), Color.green(th.accent), Color.blue(th.accent)));
-            cv.drawCircle(w * 0.85f, h * 0.14f, Math.min(w, h) * 0.38f, p);
-            p.setColor(Color.argb(30, Color.red(th.accent2), Color.green(th.accent2), Color.blue(th.accent2)));
-            cv.drawCircle(w * 0.12f, h * 0.72f, Math.min(w, h) * 0.44f, p);
-            // Facetas sutiles de vidrio esmerilado
-            Path shard = new Path();
-            shard.moveTo(w * 0.6f, 0); shard.lineTo(w, h * 0.25f); shard.lineTo(w * 0.72f, h * 0.42f); shard.close();
-            p.setColor(Color.argb(12, 255, 255, 255));
-            cv.drawPath(shard, p);
-        }
+    public static String version(Context c) {
+        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (Throwable t) { return ""; }
     }
 
     public static void toast(Context c, String s) { Toast.makeText(c, s, Toast.LENGTH_SHORT).show(); }
@@ -429,7 +431,6 @@ public final class Ui {
     public static void open(Activity a, Class<?> cls) {
         Intent i = new Intent(a, cls);
         a.startActivity(i);
-        a.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 
     public static void openGame(Activity a, String id) {
@@ -448,7 +449,7 @@ public final class Ui {
     /** Estructura comun con fondo Liquid Glass / Cristal + ScrollView + barra inferior de 5 pestañas. */
     public static LinearLayout screen(Activity a, String current) {
         FrameLayout frame = new FrameLayout(a);
-        frame.addView(new CrystalCanvasBg(a), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        frame.addView(new Fx.Backdrop(a), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         LinearLayout root = new LinearLayout(a);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -462,6 +463,12 @@ public final class Ui {
         root.addView(nav(a, current));
         frame.addView(root, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         a.setContentView(frame);
+        frame.setOnApplyWindowInsetsListener((v, insets) -> {
+            android.graphics.Insets bars = insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                    | android.view.WindowInsets.Type.displayCutout());
+            root.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return android.view.WindowInsets.CONSUMED;
+        });
         return content;
     }
 
@@ -475,7 +482,8 @@ public final class Ui {
         bar.setElevation(dp(a, 10));
         bar.setPadding(dp(a, 6), dp(a, 8), dp(a, 6), dp(a, 12));
         String[] keys = {"Home", "Game", "AX", "Style", "System"};
-        String[] labels = {"Home", Lang.t(a, "Juegos"), "AX", "Glass", "System"};
+        String[] labels = {Lang.t(a, "Inicio"), Lang.t(a, "Juegos"), "AX", "Glass", Lang.t(a, "Sistema")};
+        String[] icons = {"home", "pad", "terminal", "layers", "gear"};
         Class<?>[] targets = {MainActivity.class, GameListActivity.class, AxManagerActivity.class, PersonalizeActivity.class, SystemActivity.class};
         for (int i = 0; i < keys.length; i++) {
             final Class<?> target = targets[i];
@@ -485,13 +493,24 @@ public final class Ui {
             tab.setGravity(Gravity.CENTER);
             TextView t = text(a, labels[idx], 12.5f, active ? th.soft : INK3, active);
             t.setGravity(Gravity.CENTER);
-            t.setPadding(dp(a, 4), dp(a, 7), dp(a, 4), dp(a, 5));
+            t.setTextSize(11f);
+            Fx.Glyph icon = new Fx.Glyph(a, icons[idx], active ? th.soft : INK3);
+            FrameLayout pill = new FrameLayout(a);
+            pill.setPadding(0, dp(a, 4), 0, dp(a, 4));
+            pill.addView(icon, new FrameLayout.LayoutParams(dp(a, 22), dp(a, 22), Gravity.CENTER));
+            LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(dp(a, 54), LinearLayout.LayoutParams.WRAP_CONTENT);
+            pp.bottomMargin = dp(a, 2);
             if (active) {
-                GradientDrawable pill = round(th.surfaceGlass, 10);
-                pill.setStroke(dp(a, 1), th.accent2);
-                t.setBackground(pill);
+                GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Fx.alpha(th.accent, 0.55f), Fx.alpha(th.accent2, 0.45f)});
+                bg.setCornerRadius(dp(a, 16));
+                bg.setStroke(dp(a, 1), th.accent2);
+                pill.setBackground(bg);
+                pill.setScaleX(0.4f);
+                pill.animate().scaleX(1f).setDuration(340).setInterpolator(new OvershootInterpolator(1.8f)).start();
             }
+            tab.addView(pill, pp);
             tab.addView(t);
+            tab.setContentDescription(labels[idx]);
             tab.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             tab.setOnClickListener(v -> {
                 if (!keys[idx].equals(current)) open(a, target);

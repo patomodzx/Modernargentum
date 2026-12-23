@@ -18,9 +18,9 @@ public class ArgentumApp extends Application {
 
     private void createChannels() {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        channel(nm, CH_PAIRING, getString(R.string.channel_pairing_name), NotificationManager.IMPORTANCE_HIGH, "Emparejamiento ADB y conexion Shizuku");
+        channel(nm, CH_PAIRING, getString(R.string.channel_pairing_name), NotificationManager.IMPORTANCE_HIGH, "Emparejamiento ADB y conexión Shizuku");
         channel(nm, CH_SESSION, getString(R.string.channel_session_name), NotificationManager.IMPORTANCE_DEFAULT, "Resultado de partidas y aprendizaje de IA");
-        channel(nm, CH_MONITOR, getString(R.string.channel_monitor_name), NotificationManager.IMPORTANCE_LOW, "Deteccion automatica de juegos");
+        channel(nm, CH_MONITOR, getString(R.string.channel_monitor_name), NotificationManager.IMPORTANCE_LOW, "Detección automática de juegos");
     }
 
     private void channel(NotificationManager nm, String id, String name, int importance, String desc) {

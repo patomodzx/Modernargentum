@@ -7,7 +7,6 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.widget.LinearLayout;
 
-import com.argentum.app.core.AdbWifi;
 import com.argentum.app.core.AiCopilot;
 import com.argentum.app.core.Launcher;
 import com.argentum.app.core.Notify;
@@ -20,9 +19,6 @@ import java.util.Arrays;
 import java.util.List;
 
 public class GameConfigActivity extends Activity {
-    private static final String[] PLUGINS = {"gpu_boost", "cpu_boost", "touch_boost", "thermal_guard", "net_neutral", "anim_half", "standby_clear", "dnd"};
-    private static final String[] PACK = {"GPU Boost", "CPU Boost", "Touch Boost", "Red neutra", "Termal Guard", "Audio adrenalina", "Ping estable", "Animaciones 0.5x", "Sin cambios de tasa", "Apps en standby", "Brillo adaptativo", "Estabilizador de pantalla", "Hz fijo del juego", "Sonido sin latencia", "Vibracion reducida", "Fondo limpio", "Memoria comprimida", "Sin calentamiento", "Prioridad de red", "Deshizo restricciones"};
-
     private String gameId = "";
     private LinearLayout content;
     private ArgentumDb db;
@@ -71,112 +67,103 @@ public class GameConfigActivity extends Activity {
         content.addView(Ui.text(this, game.name, 24, Ui.SOFT, true));
         content.addView(Ui.text(this, game.pkg + " · " + game.genre, 12, Ui.INK3, false));
 
-        content.addView(Ui.section(this, "Perfil por genero"));
-        LinearLayout g = Ui.card(this);
-        g.addView(Ui.kv(this, "Genero", game.genre));
-        g.addView(Ui.kv(this, "Paquete", PACK.length + " de " + PACK.length + " activos"));
-        g.addView(Ui.button(this, "Cambiar genero", false, v -> choose("Genero", new String[]{"fps", "battle", "sandbox", "moba", "racing"}, id -> {
-            db.setGenre(game.id, id);
-            game = db.game(gameId);
-            Ui.toast(this, "Genero: " + id);
-            build();
-        })));
-        g.addView(Ui.button(this, "Ver paquete", false, v -> show("Paquete de ajustes", String.join("\n• ", PACK))));
-        content.addView(g);
-
         content.addView(Ui.section(this, Lang.t(this,"Fluidez")));
         LinearLayout f = Ui.card(this);
-        f.addView(Ui.text(this, "Apagada en este juego: " + cfg.fluidity, 15, Ui.INK, true));
-        f.addView(chips(new String[]{Lang.t(this,"Apagado"), "Equilibrado", "Fluido", "Maximo"}, new String[]{"off", "balanced", "smooth", "max"}, cfg.fluidity, id -> save("fluidity", id)));
+        f.addView(Ui.body(this, "Hz de la pantalla durante la partida. Tu panel llega a " + com.argentum.app.core.Arsenal.maxHz(this) + " Hz."));
+        f.addView(chips(new String[]{Lang.t(this,"Predet."), "60 Hz", "90 Hz", "Máximo"}, new String[]{"off", "balanced", "smooth", "max"}, cfg.fluidity, id -> save("fluidity", id)));
         ArgentumDb.Stats st = db.stats(gameId);
-        f.addView(Ui.body(this, st.count == 0 ? "Ninguna partida medida aun." : st.count + " partidas: " + Math.round(st.avgFps) + " FPS · 1% low " + Math.round(st.low1) + " · " + st.jank + " tirones"));
+        f.addView(Ui.body(this, st.count == 0 ? "Aún no hay partidas medidas." : st.count + " partidas: " + Math.round(st.avgFps) + " FPS · mínimos " + Math.round(st.low1) + " · " + st.jank / Math.max(1, st.count) + " % de tirones"));
         content.addView(f);
 
-        content.addView(Ui.section(this, Lang.t(this,"Plugins de la partida")));
+        content.addView(Ui.section(this, "Funciones de esta partida"));
         LinearLayout pl = Ui.card(this);
-        pl.addView(Ui.body(this, "Se activan al empezar la partida y se apagan al terminar."));
+        java.util.Set<String> common = com.argentum.app.core.Arsenal.sessionSet(this);
         List<String> chosen = cfg.plugins.isEmpty() ? new ArrayList<>() : new ArrayList<>(Arrays.asList(cfg.plugins.split(",")));
-        pl.addView(Ui.text(this, chosen.isEmpty() ? "Ningun plugin elegido" : String.join(" · ", chosen), 14, Ui.INK2, true));
-        pl.addView(Ui.button(this, "Elegir plugins", true, v -> {
-            boolean[] checked = new boolean[PLUGINS.length];
-            for (int i = 0; i < PLUGINS.length; i++) checked[i] = chosen.contains(PLUGINS[i]);
-            new android.app.AlertDialog.Builder(this).setTitle(Lang.t(this,"Plugins de la partida"))
-                .setMultiChoiceItems(PLUGINS, checked, (d, which, on) -> checked[which] = on)
+        pl.addView(Ui.body(this, "Se encienden al abrir el juego y vuelven atrás al salir. " + common.size() + " ya vienen del Arsenal para todos los juegos."));
+        List<com.argentum.app.core.Arsenal.Fn> options = new ArrayList<>();
+        for (com.argentum.app.core.Arsenal.Fn x : com.argentum.app.core.Arsenal.all()) if (!common.contains(x.id) && android.os.Build.VERSION.SDK_INT >= x.minSdk) options.add(x);
+        List<String> names = new ArrayList<>();
+        for (com.argentum.app.core.Arsenal.Fn x : options) if (chosen.contains(x.id)) names.add(x.title);
+        pl.addView(Ui.text(this, names.isEmpty() ? "Sin extras para este juego" : String.join(" · ", names), 14, Ui.INK, true));
+        pl.addView(Ui.button(this, "Elegir extras", true, v -> {
+            String[] titles = new String[options.size()];
+            boolean[] checked = new boolean[titles.length];
+            for (int i = 0; i < titles.length; i++) { titles[i] = options.get(i).title; checked[i] = chosen.contains(options.get(i).id); }
+            new android.app.AlertDialog.Builder(this).setTitle(game.name)
+                .setMultiChoiceItems(titles, checked, (d, which, on) -> checked[which] = on)
                 .setPositiveButton("Guardar", (d, w) -> {
                     List<String> sel = new ArrayList<>();
-                    for (int i = 0; i < PLUGINS.length; i++) if (checked[i]) sel.add(PLUGINS[i]);
+                    for (int i = 0; i < titles.length; i++) if (checked[i]) sel.add(options.get(i).id);
                     save("plugins", String.join(",", sel));
                 }).setNegativeButton(Lang.t(this,"Cancelar"), null).show();
         }));
+        pl.addView(Ui.button(this, "Abrir Arsenal", false, v -> Ui.open(this, ArsenalActivity.class)));
         content.addView(pl);
 
         content.addView(Ui.section(this, "Hugo en este juego"));
         LinearLayout ai = Ui.card(this);
-        ai.addView(Ui.text(this, "Copiloto IA", 16, Ui.SOFT, true));
+        ai.addView(Ui.text(this, "Aprende de tus partidas", 16, Ui.SOFT, true));
         ai.addView(chips(new String[]{Lang.t(this,"Apagado"), "Aprender", Lang.t(this,"Usar lo mejor")}, new String[]{"off", "learn", "best"}, cfg.aiMode, id -> save("ai_mode", id)));
         ArgentumDb.Memory m = db.memory(gameId);
-        ai.addView(Ui.body(this, m.best.isEmpty() ? "Aun no aprendio nada: elige Aprender y juega unas partidas." : "Aprendido: " + m.note + " (" + m.attempts + " intentos)"));
+        ai.addView(Ui.body(this, m.best.isEmpty() ? "En Aprender, cada partida prueba un solo cambio y lo compara con jugar sin tocar nada." : "Aprendido: " + m.note + " (" + m.attempts + " intentos)"));
         ai.addView(Ui.body(this, AiCopilot.recommend(this, gameId)));
-        ai.addView(Ui.button(this, "Hablar con la IA", false, v -> show("Hugo", AiCopilot.recommend(this, gameId) + "\n\nSiguiente prueba: " + AiCopilot.label(AiCopilot.nextTrial(this, gameId)))));
-        ai.addView(Ui.button(this, "Corregir (autorreparacion)", false, v -> thread(() -> {
-            Optimizer.restore(this);
-            return "Verificaciones: Hz fijos, animaciones, standby, canal de notificaciones recreado.";
-        }, Lang.t(this,"Corregir"))));
+        ai.addView(Ui.text(this, "Próxima prueba: " + AiCopilot.label(AiCopilot.nextTrial(this, gameId)), 12.5f, Ui.INK2, false));
+        ai.addView(Ui.button(this, "Comparar partidas", false, v -> show("Antes y después", Bench.run(this, gameId))));
         ai.addView(Ui.button(this, "Usar lo mejor ahora", false, v -> show("Hugo", AiCopilot.applyBest(this, gameId))));
         content.addView(ai);
 
         content.addView(Ui.section(this, Lang.t(this,"Mira adaptativa")));
         LinearLayout dpi = Ui.card(this);
-        dpi.addView(Ui.body(this, "DPI pequeno solo mientras el juego esta en pantalla; vuelve al salir."));
-        dpi.addView(chips(new String[]{"Apagada", "100", "200", "300"}, new String[]{"0", "100", "200", "300"}, String.valueOf(cfg.dpi > 300 ? 300 : cfg.dpi >= 200 ? 200 : cfg.dpi >= 100 ? 100 : 0), id -> save("dpi", Integer.parseInt(id))));
-        LinearLayout fine = Ui.row(this);
-        fine.addView(Ui.button(this, "-10", false, v -> save("dpi", Math.max(0, cfg.dpi - 10))));
-        fine.addView(Ui.text(this, "Ajuste fino " + cfg.dpi + " DPI", 14, Ui.INK, true));
-        fine.addView(Ui.button(this, "+10", false, v -> save("dpi", Math.min(400, cfg.dpi == 0 ? 100 : cfg.dpi + 10))));
-        dpi.addView(fine);
+        int own = getResources().getConfiguration().densityDpi;
+        int[] values = {0, Math.round(own * 0.85f), Math.round(own * 0.92f), Math.round(own * 1.1f), Math.round(own * 1.2f)};
+        dpi.addView(Ui.body(this, "Cambia el tamaño de la interfaz y cómo recorre la mira. Solo en la partida. El tuyo es " + own + "."));
+        int sel = 0;
+        for (int i = 1; i < values.length; i++) if (cfg.dpi >= 200 && Math.abs(cfg.dpi - values[i]) < Math.abs(cfg.dpi - (sel == 0 ? 10_000 : values[sel]))) sel = i;
+        dpi.addView(Gamer.chips(this, new String[]{"Original", String.valueOf(values[1]), String.valueOf(values[2]), String.valueOf(values[3]), String.valueOf(values[4])}, sel, Gamer.VIOLET, 5, i -> save("dpi", values[i])));
         content.addView(dpi);
 
         content.addView(Ui.section(this, Lang.t(this,"Renderizador del juego")));
         LinearLayout ren = Ui.card(this);
-        ren.addView(Ui.body(this, "Driver grafico que carga Android para este juego."));
-        ren.addView(chips(new String[]{Lang.t(this,"Predet."), "ANGLE", "Actualizado"}, new String[]{"default", "angle", "upToDate"}, cfg.renderer, id -> save("renderer", id)));
+        ren.addView(Ui.body(this, "Driver gráfico que carga Android para este juego."));
+        ren.addView(chips(new String[]{Lang.t(this,"Predet."), "ANGLE", "Actualizado"}, new String[]{"default", "angle", "upToDate"}, cfg.renderer, id -> thread(() -> {
+            String r = com.argentum.app.core.GraphicsEngine.setDriver(this, game.pkg, id);
+            if (r.startsWith("Listo")) db.set(gameId, "renderer", id);
+            runOnUiThread(() -> { cfg = db.config(gameId); build(); });
+            return r;
+        }, "Driver gráfico")));
         content.addView(ren);
 
-        content.addView(Ui.section(this, Lang.t(this,"Resolucion y FPS")));
+        content.addView(Ui.section(this, Lang.t(this,"Resolución y FPS")));
         LinearLayout res = Ui.card(this);
-        res.addView(Ui.switchLine(this, "Fijar resolucion", cfg.fixedRes == 1 ? "Nada automatico cambia la resolucion" : "El calor y la bateria pueden cambiarla", cfg.fixedRes == 1, (b, on) -> save("fixed_res", on ? 1 : 0)));
-        res.addView(Ui.text(this, "Render al " + cfg.resScale + " % de los pixeles por lado", 14, Ui.INK2, false));
-        android.widget.SeekBar sb = new android.widget.SeekBar(this); sb.setMax(10); sb.setProgress((cfg.resScale - 50) / 5);
+        res.addView(Ui.text(this, "Resolución interna: " + cfg.resScale + " %", 14, Ui.INK2, false));
+        android.widget.SeekBar sb = new android.widget.SeekBar(this); sb.setMax(10); sb.setProgress((cfg.resScale - 50) / 5); sb.setContentDescription("Resolución interna del juego");
         sb.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(android.widget.SeekBar s, int p, boolean fromUser) {}
             @Override public void onStartTrackingTouch(android.widget.SeekBar s) {}
-            @Override public void onStopTrackingTouch(android.widget.SeekBar s) { save("res_scale", 50 + s.getProgress() * 5); }
+            @Override public void onStopTrackingTouch(android.widget.SeekBar s) { db.set(gameId, "fixed_res", 1); save("res_scale", 50 + s.getProgress() * 5); }
         });
         res.addView(sb);
         res.addView(Ui.text(this, "Modo de juego", 15, Ui.SOFT, true));
-        res.addView(chips(new String[]{"Auto", Lang.t(this,"Rendimiento"), "Estandar", Lang.t(this,"Bateria")}, new String[]{"auto", "performance", "standard", "battery"}, cfg.mode, id -> save("mode", id)));
+        res.addView(chips(new String[]{"Auto", Lang.t(this,"Rendimiento"), "Estándar", Lang.t(this,"Batería")}, new String[]{"auto", "performance", "standard", "battery"}, cfg.mode, id -> save("mode", id)));
         res.addView(Ui.text(this, "FPS de este juego", 15, Ui.SOFT, true));
-        res.addView(chips(new String[]{Lang.t(this,"Predet."), "30", "45", "60", "90"}, new String[]{"0", "30", "45", "60", "90"}, String.valueOf(cfg.fpsCap), id -> save("fps_cap", Integer.parseInt(id))));
-        res.addView(Ui.button(this, "Verificar ahora (adb devices)", false, v -> thread(() -> AdbWifi.verify(this), Lang.t(this,"Verificacion"))));
-        res.addView(Ui.button(this, "Comparar A/B (benchmark real)", false, v -> thread(() -> Bench.run(this, gameId), "Comparativa A/B")));
-        res.addView(Ui.button(this, "Compilar juego (ART/DEX speed-profile)", false, v -> thread(() -> Optimizer.compileGameDex(this, game.pkg, false), "ART/DEX Compile")));
-        res.addView(Ui.button(this, "Termales y frecuencias CPU", false, v -> thread(com.argentum.app.core.HugoBrain::thermalsReport, "Diagnostico termico")));
-        res.addView(Ui.button(this, "Reporte de sesion", false, v -> show("Reporte", db.report(gameId))));
+        res.addView(chips(new String[]{Lang.t(this,"Predet."), "30", "60", "90", "120"}, new String[]{"0", "30", "60", "90", "120"}, String.valueOf(cfg.fpsCap), id -> save("fps_cap", Integer.parseInt(id))));
+        res.addView(Ui.button(this, "Compilar el juego por adelantado", false, v -> thread(() -> Optimizer.compileGameDex(this, game.pkg, false), "Compilación")));
+        res.addView(Ui.button(this, "Informe de partidas", false, v -> show("Reporte", db.report(gameId))));
         res.addView(Ui.button(this, "Aplicar perfil sin abrir el juego", false, v -> thread(() -> Optimizer.applyProfile(this, AiCopilot.runtime(this, gameId)), Lang.t(this,"Perfil aplicado"))));
         res.addView(Ui.button(this, "Reiniciar juego para aplicar", true, v -> thread(() -> {
             String r = ShizukuBridge.exec("am force-stop " + game.pkg);
-            return "am force-stop " + game.pkg + ": " + r;
+            return r.startsWith("ERROR") ? r : game.name + " cerrado. Ábrelo para cargar los cambios.";
         }, "Juego reiniciado")));
         content.addView(res);
 
-        content.addView(Ui.section(this, Lang.t(this,"Acciones rapidas")));
+        content.addView(Ui.section(this, Lang.t(this,"Acciones rápidas")));
         LinearLayout act = Ui.row(this);
         act.addView(Ui.button(this, Lang.t(this,"Optimizar ya"), true, v -> thread(() -> {
             ArgentumDb.Config c = db.config(gameId);
-            c.fluidity = "smooth"; c.mode = "performance"; c.dpi = game.genre.equals("fps") || game.genre.equals("battle") ? 200 : 0;
-            c.plugins = game.genre.equals("fps") ? "gpu_boost,touch_boost,thermal_guard" : "cpu_boost,standby_clear,thermal_guard";
+            c.fluidity = "max"; c.mode = "performance"; c.dpi = 0;
+            c.plugins = "cpu_boost";
             db.setConfig(c);
-            return Optimizer.optimize(this);
+            return "Perfil guardado: Hz al máximo y modo rendimiento. Se aplica al abrir " + game.name + ".";
         }, "Juego optimizado")));
         act.addView(Ui.button(this, Lang.t(this,"Reiniciar aprendizaje"), false, v -> Ui.confirm(this, Lang.t(this,"Reiniciar aprendizaje"), "Se borraran las partidas medidas y lo aprendido.", () -> {
             db.resetLearning(gameId); Notify.session(this, game.name + ": aprendizaje reiniciado"); build();
@@ -190,9 +177,9 @@ public class GameConfigActivity extends Activity {
 
         List<ArgentumDb.Session> recent = db.sessions(gameId, 5);
         if (!recent.isEmpty()) {
-            content.addView(Ui.section(this, Lang.t(this,"Ultimas partidas")));
+            content.addView(Ui.section(this, Lang.t(this,"Últimas partidas")));
             LinearLayout r = Ui.card(this);
-            for (ArgentumDb.Session s : recent) r.addView(Ui.text(this, Math.round(s.avgFps) + " FPS · 1% low " + Math.round(s.low1) + " · " + s.jank + " tirones · " + s.duration + "s", 13, Ui.INK2, false));
+            for (ArgentumDb.Session s : recent) r.addView(Ui.text(this, Math.round(s.avgFps) + " FPS · mínimos " + Math.round(s.low1) + " · " + s.jank + " tirones · " + s.duration + "s", 13, Ui.INK2, false));
             content.addView(r);
         }
 

@@ -33,7 +33,7 @@ public class PairingActivity extends Activity {
     private void build() {
         content.removeAllViews();
         content.addView(Ui.text(this, "ARGENTUM", 28, Ui.INK, true));
-        content.addView(Ui.text(this, "Conexion · Puente Shizuku + ADB", 16, Ui.SOFT, true));
+        content.addView(Ui.text(this, "Conexión · Puente Shizuku + ADB", 16, Ui.SOFT, true));
 
         LinearLayout s = Ui.card(this);
         s.addView(Ui.text(this, "1 · Shizuku", 18, Ui.SOFT, true));
@@ -51,20 +51,20 @@ public class PairingActivity extends Activity {
         boolean granted = Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED;
         n.addView(Ui.text(this, granted ? "Canal argentum_pairing · IMPORTANCE_HIGH · permitido" : "Falta el permiso POST_NOTIFICATIONS", 13, granted ? Ui.OK : Ui.WARN, true));
         if (!granted && Build.VERSION.SDK_INT >= 33) n.addView(Ui.button(this, Lang.t(this,"Permitir notificaciones"), true, v -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7)));
-        n.addView(Ui.button(this, "Enviar notificacion de prueba", false, v -> { Notify.test(this); build(); }));
+        n.addView(Ui.button(this, "Enviar notificación de prueba", false, v -> { Notify.test(this); build(); }));
         content.addView(n);
 
         LinearLayout p = Ui.card(this);
         p.addView(Ui.text(this, "3 · Emparejamiento ADB", 18, Ui.SOFT, true));
-        p.addView(Ui.body(this, "Opciones de desarrollador → Depuracion por Wi-Fi → Emparejar dispositivo con codigo. Escribe el codigo de 6 digitos."));
-        code = new EditText(this); code.setHint(Lang.t(this,"Codigo de 6 digitos")); code.setInputType(InputType.TYPE_CLASS_NUMBER);
+        p.addView(Ui.body(this, "Opciones de desarrollador → Depuracion por Wi-Fi → Emparejar dispositivo con código. Escribe el código de 6 dígitos."));
+        code = new EditText(this); code.setHint(Lang.t(this,"Código de 6 dígitos")); code.setInputType(InputType.TYPE_CLASS_NUMBER);
         code.setMaxEms(6); code.setTextColor(Ui.INK); code.setHintTextColor(Ui.INK3); code.setBackground(Ui.round(Ui.SURFACE2, 8));
         code.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
         p.addView(code);
         p.addView(Ui.button(this, Lang.t(this,"Emparejar"), true, v -> run("Emparejamiento", () -> AdbWifi.pair(this, code.getText().toString().trim()))));
-        p.addView(Ui.button(this, "Notificacion interactiva (responder codigo)", false, v -> {
+        p.addView(Ui.button(this, "Notificación interactiva (responder código)", false, v -> {
             Notify.startPairingReplyPrompt(this);
-            Ui.toast(this, "Baja la barra de notificaciones cuando abras 'Emparejar con codigo'");
+            Ui.toast(this, "Baja la barra de notificaciones cuando abras 'Emparejar con código'");
             build();
         }));
         p.addView(Ui.button(this, "Activar depuracion Wi-Fi", false, v -> run("Depuracion Wi-Fi", () -> AdbWifi.enable(this))));
@@ -73,20 +73,20 @@ public class PairingActivity extends Activity {
         LinearLayout c = Ui.card(this);
         c.addView(Ui.text(this, "4 · Conectar dispositivo", 18, Ui.SOFT, true));
         c.addView(Ui.body(this, "Equivale a adb connect IP:PUERTO con el puerto de Depuracion por Wi-Fi (no el de emparejamiento)."));
-        c.addView(Ui.button(this, Lang.t(this,"Conectar dispositivo"), true, v -> run("Conexion ADB", () -> AdbWifi.connect(this))));
-        c.addView(Ui.button(this, "Verificar (adb devices)", false, v -> run(Lang.t(this,"Verificacion"), () -> AdbWifi.verify(this))));
+        c.addView(Ui.button(this, Lang.t(this,"Conectar dispositivo"), true, v -> run("Conexión ADB", () -> AdbWifi.connect(this))));
+        c.addView(Ui.button(this, "Verificar (adb devices)", false, v -> run(Lang.t(this,"Verificación"), () -> AdbWifi.verify(this))));
         c.addView(Ui.button(this, "Estado completo", false, v -> run("Estado ADB", () -> AdbWifi.status(this))));
         c.addView(Ui.button(this, "Abrir opciones de desarrollador", false, v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))));
         content.addView(c);
 
-        content.addView(Ui.section(this, Lang.t(this,"Bitacora de eventos")));
+        content.addView(Ui.section(this, Lang.t(this,"Bitácora de eventos")));
         LinearLayout log = Ui.card(this);
         for (ArgentumDb.Event e : ArgentumDb.get(this).events()) {
             log.addView(Ui.text(this, e.title, 14, Ui.INK, true));
             log.addView(Ui.text(this, e.body, 12, Ui.INK2, false));
         }
         content.addView(log);
-        content.addView(Ui.body(this, "Si el codigo no coincide: abre de nuevo 'Emparejar dispositivo con codigo', el codigo cambia cada vez. Si adb devices sale vacio, toca 'Conectar dispositivo'."));
+        content.addView(Ui.body(this, "Si el código no coincide: abre de nuevo 'Emparejar dispositivo con código', el código cambia cada vez. Si adb devices sale vacio, toca 'Conectar dispositivo'."));
     }
 
     private interface Work { String run(); }

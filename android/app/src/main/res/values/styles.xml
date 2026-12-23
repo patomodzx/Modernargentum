@@ -10,5 +10,12 @@
         <item name="android:textColorSecondary">@color/ink2</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:fontFamily">sans</item>
+        <item name="android:windowAnimationStyle">@style/ArgentumMotion</item>
+    </style>
+    <style name="ArgentumMotion" parent="android:Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/fx_open_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/fx_open_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/fx_close_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/fx_close_out</item>
     </style>
 </resources>

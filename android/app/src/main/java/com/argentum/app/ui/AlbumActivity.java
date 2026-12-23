@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Album de Capturas + Plantillas de Apps (Whitelist / Blacklist estilo ZKMNEXT GameSpace).
+ * Album de Capturas + Plantillas de Apps (protegidas y en pausa).
  */
 public class AlbumActivity extends Activity {
     private LinearLayout content;
@@ -32,11 +32,11 @@ public class AlbumActivity extends Activity {
 
     private void build() {
         content.removeAllViews();
-        content.addView(Ui.text(this, "Album & Plantillas", 28, Ui.INK, true));
+        content.addView(Ui.text(this, "Álbum & Plantillas", 28, Ui.INK, true));
         content.addView(Ui.text(this, "Capturas gamer + Whitelist/Blacklist al lanzar juegos", 13.5f, Ui.SOFT, true));
 
         LinearLayout tabs = Ui.row(this);
-        String[] names = {"Album de Capturas", "Plantillas (White/Black)"};
+        String[] names = {"Álbum de Capturas", "Plantillas (White/Black)"};
         for (int i = 0; i < 2; i++) {
             final int ti = i;
             boolean on = tab == i;

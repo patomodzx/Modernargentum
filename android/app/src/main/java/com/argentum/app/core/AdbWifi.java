@@ -40,12 +40,12 @@ public final class AdbWifi {
     }
 
     public static String pair(Context c, String code) {
-        if (code == null || !code.matches("\\d{6}")) return "ERROR: el codigo debe tener 6 digitos.";
+        if (code == null || !code.matches("\\d{6}")) return "ERROR: el código debe tener 6 dígitos.";
         if (ShizukuBridge.exec("which adb").contains("ERROR") || ShizukuBridge.exec("which adb").trim().isEmpty()) {
             return "Este telefono no incluye el binario 'adb' en /system/bin. Usa 'Emparejar dispositivo con codigo' en Opciones de desarrollador, o activa Shizuku / Root en AX Manager.";
         }
         String port = pairingPort();
-        if (port.isEmpty()) return "No encontre el puerto de emparejamiento por mDNS. Abre 'Emparejar dispositivo con codigo' en Opciones de desarrollador y vuelve a intentar.";
+        if (port.isEmpty()) return "No encontre el puerto de emparejamiento por mDNS. Abre 'Emparejar dispositivo con código' en Opciones de desarrollador y vuelve a intentar.";
         String res = ShizukuBridge.exec("adb pair 127.0.0.1:" + port + " " + code);
         if (!res.toLowerCase().contains("success")) return "adb pair: " + res;
         Notify.pairing(c, "Clave inalámbrica guardada en el puerto " + port + ". Ya puedes conectar el dispositivo.");

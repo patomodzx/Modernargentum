@@ -40,7 +40,7 @@ public class GameListActivity extends Activity {
             int n = ArgentumDb.get(this).scanInstalledGames(this);
             Ui.toast(this, n + " juegos nuevos encontrados"); build();
         }));
-        buttons.addView(Ui.button(this, Lang.t(this,"Anadir paquete"), false, v -> addDialog()));
+        buttons.addView(Ui.button(this, Lang.t(this,"Añadir paquete"), false, v -> addDialog()));
         content.addView(buttons);
         listHolder = Ui.column(this, 0);
         content.addView(listHolder);
@@ -53,8 +53,8 @@ public class GameListActivity extends Activity {
         LinearLayout l = Ui.column(this, 12);
         final EditText name = new EditText(this); name.setHint("Nombre"); name.setTextColor(Ui.INK); l.addView(name);
         final EditText pkg = new EditText(this); pkg.setHint("com.ejemplo.juego"); pkg.setTextColor(Ui.INK); l.addView(pkg);
-        new android.app.AlertDialog.Builder(this).setTitle("Anadir juego").setView(l)
-            .setPositiveButton("Anadir", (d, w) -> {
+        new android.app.AlertDialog.Builder(this).setTitle("Añadir juego").setView(l)
+            .setPositiveButton("Añadir", (d, w) -> {
                 String n = name.getText().toString().trim(), p = pkg.getText().toString().trim();
                 if (n.length() < 2 || p.length() < 3) { Ui.toast(this, "Completa nombre y paquete"); return; }
                 ArgentumDb.get(this).addGame("usr-" + System.currentTimeMillis(), n, p, "fps", "#A855F7", 2);
@@ -75,8 +75,8 @@ public class GameListActivity extends Activity {
             c.addView(Ui.text(this, g.pkg, 12, Ui.INK3, false));
             ArgentumDb.Config cfg = db.config(g.id);
             ArgentumDb.Memory m = db.memory(g.id);
-            c.addView(Ui.text(this, "Genero " + g.genre + " · Fluidez " + cfg.fluidity + " · IA " + cfg.aiMode
-                    + (m.best.isEmpty() ? "" : " · aprendio " + AiCopilot.label(m.best.split(":")[0] + ":" + m.best.split(":")[Math.min(1, m.best.split(":").length - 1)])), 12, Ui.INK2, false));
+            c.addView(Ui.text(this, "Género " + g.genre + " · Fluidez " + cfg.fluidity + " · IA " + cfg.aiMode
+                    + (m.best.isEmpty() ? "" : " · aprendió " + AiCopilot.label(m.best.split(":")[0] + ":" + m.best.split(":")[Math.min(1, m.best.split(":").length - 1)])), 12, Ui.INK2, false));
             LinearLayout r = Ui.row(this);
             r.addView(Ui.button(this, Lang.t(this,"Jugar"), true, v -> Launcher.launch(this, g.id)));
             r.addView(Ui.button(this, Lang.t(this,"Configurar"), false, v -> Ui.openGame(this, g.id)));

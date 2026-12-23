@@ -147,7 +147,7 @@ public class PersonalizeActivity extends Activity {
         Ui.animateIn(wallCard, idx++);
 
         // 4. Animacion de arranque gamer
-        content.addView(Ui.section(this, "Animacion al abrir juegos"));
+        content.addView(Ui.section(this, "Animación al abrir juegos"));
         LinearLayout fxCard = Ui.card(this);
         String curFx = ThemeEngine.launchFx(this);
         for (String[] fx : ThemeEngine.LAUNCH_FX) {
@@ -156,15 +156,19 @@ public class PersonalizeActivity extends Activity {
             boolean on = fId.equals(curFx);
             fxCard.addView(Ui.button(this, (on ? "✓ " : "") + fName, on, v -> {
                 ThemeEngine.setLaunchFx(this, fId);
-                Ui.toast(this, "Animacion: " + fName);
+                Ui.toast(this, "Animación: " + fName);
                 build();
             }));
         }
-        fxCard.addView(Ui.button(this, "▶ Previsualizar animacion ahora", false, v -> {
+        fxCard.addView(Ui.button(this, "▶ Previsualizar animación ahora", false, v -> {
             android.content.Intent i = new android.content.Intent(this, LaunchFxActivity.class);
             i.putExtra("preview", true);
             startActivity(i);
         }));
+        fxCard.addView(fxSwitch("Cinemática larga (épica)", "3,2 s; apagado = versión corta de 1,5 s", "epic"));
+        fxCard.addView(fxSwitch("Sonido", "Efectos sintetizados al abrir", "sound"));
+        fxCard.addView(fxSwitch("Vibración", "Sincronizada con la carga y el impacto", "haptics"));
+        fxCard.addView(fxSwitch("Intro al abrir ARGENTUM", "Toca para saltarla", "intro"));
         content.addView(fxCard);
         Ui.animateIn(fxCard, idx++);
 
@@ -237,5 +241,10 @@ public class PersonalizeActivity extends Activity {
 
     private void show(String t, String m) {
         new AlertDialog.Builder(this).setTitle(t).setMessage(m).setPositiveButton("OK", null).show();
+    }
+
+    private android.view.View fxSwitch(String title, String desc, String key) {
+        return Ui.switchLine(this, title, desc, LaunchFxActivity.prefs(this).getBoolean(key, true),
+                (b, v) -> LaunchFxActivity.prefs(this).edit().putBoolean(key, v).apply());
     }
 }

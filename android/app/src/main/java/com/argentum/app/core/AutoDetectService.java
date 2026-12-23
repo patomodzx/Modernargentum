@@ -7,24 +7,38 @@ import android.app.usage.UsageStatsManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
-import android.os.Looper;
+import android.os.PowerManager;
+import android.os.SystemClock;
 
 import com.argentum.app.ArgentumApp;
 import com.argentum.app.R;
 import com.argentum.app.db.ArgentumDb;
 
-/** Detecta juegos abiertos desde cualquier lugar y aplica su perfil con Shizuku. */
+/** Detecta cuándo entras y sales de un juego. Trabaja fuera del hilo principal. */
 public class AutoDetectService extends Service {
     private static final int ID = 42;
     private static final String PREF = "argentum_autodetect";
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    /** Margen para responder un mensaje sin que se desmonte el perfil. */
+    private static final long GRACE_MS = 12_000;
+    private HandlerThread thread;
+    private Handler handler;
     private long lastQuery;
-    private String active = "";
+    private String foreground = "";
+    private long leftAt = 0;
+
     private final Runnable poll = new Runnable() {
         @Override public void run() {
-            check();
-            handler.postDelayed(this, 1500);
+            boolean on = true;
+            try {
+                PowerManager pm = getSystemService(PowerManager.class);
+                on = pm == null || pm.isInteractive();
+                if (on) check();
+            } catch (Throwable t) {
+                android.util.Log.w("Argentum", "detección", t);
+            }
+            handler.postDelayed(this, on ? 1500 : 5000);
         }
     };
 
@@ -33,18 +47,26 @@ public class AutoDetectService extends Service {
     public static void start(Context c) { if (enabled(c)) c.startForegroundService(new Intent(c, AutoDetectService.class)); }
     public static void stop(Context c) { c.stopService(new Intent(c, AutoDetectService.class)); }
 
+    @Override public void onCreate() {
+        super.onCreate();
+        thread = new HandlerThread("argentum-detect");
+        thread.start();
+        handler = new Handler(thread.getLooper());
+    }
+
     @Override public int onStartCommand(Intent i, int flags, int id) {
-        startForeground(ID, notification());
-        lastQuery = System.currentTimeMillis() - 2000;
-        handler.removeCallbacks(poll); handler.post(poll);
+        startForeground(ID, notification("Esperando a que abras un juego"));
+        lastQuery = System.currentTimeMillis() - 3000;
+        handler.removeCallbacks(poll);
+        handler.post(poll);
         return START_STICKY;
     }
 
-    private Notification notification() {
+    private Notification notification(String text) {
         return new Notification.Builder(this, ArgentumApp.CH_MONITOR)
                 .setSmallIcon(R.drawable.ic_argentum)
-                .setContentTitle("ARGENTUM · Deteccion automatica")
-                .setContentText("Vigilando juegos abiertos para aplicar su perfil")
+                .setContentTitle("ARGENTUM")
+                .setContentText(text)
                 .setOngoing(true)
                 .build();
     }
@@ -52,40 +74,44 @@ public class AutoDetectService extends Service {
     private void check() {
         if (!Optimizer.usageAccess(this)) return;
         UsageStatsManager usm = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
-        if (usm == null) return;
         long now = System.currentTimeMillis();
         UsageEvents events = usm.queryEvents(lastQuery, now);
         lastQuery = now;
         UsageEvents.Event e = new UsageEvents.Event();
-        ArgentumDb db = ArgentumDb.get(this);
         while (events.hasNextEvent()) {
             events.getNextEvent(e);
-            String pkg = e.getPackageName();
-            if (pkg == null) continue;
-            ArgentumDb.Game g = findGame(db, pkg);
-            if (g == null) continue;
-            if (e.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND && !active.equals(pkg)) {
-                active = pkg;
-                getSharedPreferences("argentum_detect", Context.MODE_PRIVATE).edit().putString("game", g.id).apply();
-                String log = Optimizer.applyProfile(this, AiCopilot.runtime(this, g.id));
-                Notify.monitor(this, g.name + ": perfil aplicado. " + log.replace('\n', ' '));
-            } else if (e.getEventType() == UsageEvents.Event.MOVE_TO_BACKGROUND && active.equals(pkg)) {
-                active = "";
-                getSharedPreferences("argentum_detect", Context.MODE_PRIVATE).edit().remove("game").apply();
-                Optimizer.restore(this);
-                Notify.monitor(this, g.name + ": ajustes restaurados al salir.");
+            if (e.getEventType() == UsageEvents.Event.ACTIVITY_RESUMED && e.getPackageName() != null) foreground = e.getPackageName();
+        }
+        if (foreground.isEmpty()) return;
+
+        ArgentumDb db = ArgentumDb.get(this);
+        String activeId = GameSession.activeGame(this);
+        ArgentumDb.Game active = activeId.isEmpty() ? null : db.game(activeId);
+        ArgentumDb.Game now_ = null;
+        for (ArgentumDb.Game g : db.games()) if (g.pkg.equals(foreground)) { now_ = g; break; }
+
+        if (now_ != null) {
+            leftAt = 0;
+            if (active == null || !active.id.equals(now_.id)) {
+                String log = GameSession.start(this, now_.id);
+                notifyText(now_.name + " · " + log.split("\n")[0]);
+                if (HugoService.enabled(this) && HugoService.canDraw(this)) HugoService.start(this);
+            }
+        } else if (active != null) {
+            if (leftAt == 0) leftAt = SystemClock.elapsedRealtime();
+            else if (SystemClock.elapsedRealtime() - leftAt > GRACE_MS) {
+                leftAt = 0;
+                notifyText(active.name + " · " + GameSession.end(this).split("\n")[0]);
             }
         }
     }
 
-    private ArgentumDb.Game findGame(ArgentumDb db, String pkg) {
-        for (ArgentumDb.Game g : db.games()) if (g.pkg.equals(pkg)) return g;
-        return null;
-    }
+    private void notifyText(String t) { getSystemService(android.app.NotificationManager.class).notify(ID, notification(t)); }
 
     @Override public void onDestroy() {
-        handler.removeCallbacks(poll);
-        if (!active.isEmpty()) Optimizer.restore(this);
+        handler.removeCallbacksAndMessages(null);
+        handler.post(() -> { if (!GameSession.activeGame(this).isEmpty()) GameSession.end(this); });
+        thread.quitSafely();
         super.onDestroy();
     }
 

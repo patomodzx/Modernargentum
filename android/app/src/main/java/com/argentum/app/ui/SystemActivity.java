@@ -24,7 +24,7 @@ public class SystemActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
         @Override public void run() {
-            if (meter != null && live != null) live.setText("FPS en vivo: " + Math.round(meter.currentFps()));
+            if (meter != null && live != null) live.setText("Fluidez de esta pantalla: " + Math.round(meter.currentFps()) + " FPS");
             h.postDelayed(this, 600);
         }
     };
@@ -36,39 +36,31 @@ public class SystemActivity extends Activity {
     private void build() {
         content.removeAllViews();
         content.addView(Ui.text(this, "System", 30, Ui.INK, true));
-        content.addView(Ui.text(this, "Rendimiento, pantalla, tactil y bateria", 15, Ui.INK2, false));
+        content.addView(Ui.text(this, "Rendimiento, pantalla, táctil y batería", 15, Ui.INK2, false));
 
         LinearLayout d = Ui.card(this);
         d.addView(Ui.text(this, Lang.t(this,"Dispositivo"), 17, Ui.SOFT, true));
         for (String line : Optimizer.deviceInfo(this).split("\n")) d.addView(Ui.text(this, line, 13, Ui.INK2, false));
-        live = Ui.text(this, "FPS en vivo: midiendo…", 15, Ui.OK, true); d.addView(live);
+        live = Ui.text(this, "Fluidez de esta pantalla: midiendo…", 15, Ui.OK, true); d.addView(live);
         content.addView(d);
 
-        content.addView(Ui.button(this, "Optimizar ya", true, v -> run("Optimizacion", () -> Optimizer.optimize(this))));
+        content.addView(Ui.button(this, "Optimizar ya", true, v -> run("Optimización", () -> Optimizer.optimize(this))));
         content.addView(Ui.button(this, "Restaurar sistema", false, v -> run("Restaurar", () -> Optimizer.restore(this))));
 
-        content.addView(Ui.section(this, "Ajustes del sistema (comandos reales)"));
-        ArgentumDb db = ArgentumDb.get(this);
-        for (Optimizer.Tweak t : Optimizer.TWEAKS) {
-            final String id = t.id;
-            LinearLayout box = Ui.card(this);
-            box.addView(Ui.switchLine(this, t.name, t.desc, db.tweak(id), (b, on) -> new Thread(() -> {
-                String res = Optimizer.applyTweak(this, id, on);
-                runOnUiThread(() -> Ui.toast(this, t.name + (on ? " activado" : " apagado") + ": " + res.split("\n")[0]));
-            }).start()));
-            content.addView(box);
-        }
+        content.addView(Gamer.pair(this,
+                Gamer.tile(this, "bolt", "Arsenal", "Funciones del sistema", Gamer.VIOLET, () -> Ui.open(this, ArsenalActivity.class)),
+                Gamer.tile(this, "pulse", "Estado", "Calor, carga y red", Gamer.LIME, () -> Ui.open(this, StatusActivity.class))));
 
         content.addView(Ui.section(this, "Permisos y utilidades"));
         LinearLayout u = Ui.card(this);
-        u.addView(Ui.switchLine(this, "Deteccion automatica", "Aplica el perfil del juego al abrirlo desde cualquier lugar", AutoDetectService.enabled(this), (b, on) -> {
+        u.addView(Ui.switchLine(this, "Detección automática", "Aplica el perfil del juego al abrirlo desde cualquier lugar", AutoDetectService.enabled(this), (b, on) -> {
             AutoDetectService.setEnabled(this, on);
             if (on) AutoDetectService.start(this); else AutoDetectService.stop(this);
         }));
-        u.addView(Ui.button(this, "Acceso a estadisticas de uso", false, v -> startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))));
+        u.addView(Ui.button(this, "Acceso a estadísticas de uso", false, v -> startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))));
         u.addView(Ui.button(this, "Acceso a No molestar", false, v -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))));
-        u.addView(Ui.button(this, "Diagnostico termico y CPU", false, v -> run("Termales y CPU", com.argentum.app.core.HugoBrain::thermalsReport)));
-        u.addView(Ui.button(this, "Notificacion de prueba", false, v -> Notify.test(this)));
+        u.addView(Ui.button(this, "Diagnóstico termico y CPU", false, v -> run("Termales y CPU", com.argentum.app.core.HugoBrain::thermalsReport)));
+        u.addView(Ui.button(this, "Notificación de prueba", false, v -> Notify.test(this)));
         u.addView(Ui.button(this, "Ajustes y copia de seguridad", false, v -> Ui.open(this, SettingsActivity.class)));
         content.addView(u);
     }

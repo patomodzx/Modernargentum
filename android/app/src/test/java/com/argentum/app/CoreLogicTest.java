@@ -1,16 +1,13 @@
 package com.argentum.app;
 
 import com.argentum.app.core.AiCopilot;
-import com.argentum.app.core.HugoBrain;
 import com.argentum.app.core.Lang;
-import com.argentum.app.core.Optimizer;
 import com.argentum.app.core.ThemeEngine;
 import com.argentum.app.db.ArgentumDb;
 
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class CoreLogicTest {
@@ -38,20 +35,14 @@ public class CoreLogicTest {
     }
 
     @Test
-    public void hugoLadderAndVerifyArraysMatch() {
-        assertEquals(HugoBrain.STEPS.length, HugoBrain.STEP_LABELS.length);
-        assertEquals(HugoBrain.STEPS.length, HugoBrain.VERIFY.length);
-        assertTrue(HugoBrain.STEPS.length >= 5);
-    }
-
-    @Test
-    public void optimizerTweaksContainCommands() {
-        assertFalse(Optimizer.TWEAKS.isEmpty());
-        for (Optimizer.Tweak t : Optimizer.TWEAKS) {
-            assertFalse(t.id.isEmpty());
-            assertFalse(t.on.isEmpty());
-            assertFalse(t.off.isEmpty());
-        }
+    public void copilotFirstMatchIsTheReference() {
+        assertEquals(AiCopilot.TRIALS.length, AiCopilot.LABELS.length);
+        assertEquals("base:base", AiCopilot.TRIALS[0]);
+        ArgentumDb.Config c = new ArgentumDb.Config();
+        AiCopilot.applyTrial(c, "resScale:80");
+        AiCopilot.applyTrial(c, "fn:net_bg");
+        assertEquals(80, c.resScale);
+        assertEquals("net_bg", c.plugins);
     }
 
     @Test

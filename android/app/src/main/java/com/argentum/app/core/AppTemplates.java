@@ -10,7 +10,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Plantillas de Apps (inspirado en ZKMNEXT GameSpace):
+ * Qué hacer con las demás apps durante una partida:
  * - Whitelist: apps protegidas que NUNCA se cierran (ej. VPN, Discord, Shizuku, Spotify)
  * - Blacklist: apps pesadas que se detienen automaticamente al abrir un juego
  */
@@ -42,6 +42,22 @@ public final class AppTemplates {
         if (b.contains(pkg)) b.remove(pkg);
         else { b.add(pkg); Set<String> w = whitelist(c); w.remove(pkg); p(c).edit().putStringSet("white", w).apply(); }
         p(c).edit().putStringSet("black", b).apply();
+    }
+
+    /** Cierra las apps elegidas y les impide volver a arrancar en segundo plano hasta que salgas del juego. */
+    static int restrict(Context c, String gamePkg) {
+        Set<String> white = whitelist(c);
+        int n = 0;
+        for (String pkg : blacklist(c)) {
+            if (pkg.equals(gamePkg) || pkg.equals(c.getPackageName()) || white.contains(pkg) || !GraphicsEngine.validPackage(pkg)) continue;
+            String before = PrivilegeEngine.run("cmd appops get " + pkg + " RUN_ANY_IN_BACKGROUND").out;
+            String mode = before.contains("ignore") ? "ignore" : before.contains("deny") ? "deny" : "allow";
+            Journal.record(c, Arsenal.SESSION + "bg:" + pkg, pkg + " en segundo plano", "shell", "",
+                    java.util.Collections.singletonList("cmd appops set " + pkg + " RUN_ANY_IN_BACKGROUND " + mode));
+            PrivilegeEngine.run("cmd appops set " + pkg + " RUN_ANY_IN_BACKGROUND ignore; am force-stop " + pkg);
+            n++;
+        }
+        return n;
     }
 
     /** Detiene las apps de la lista negra (respetando siempre la whitelist y el propio juego). */

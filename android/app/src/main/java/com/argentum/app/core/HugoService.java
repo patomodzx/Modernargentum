@@ -84,8 +84,9 @@ public class HugoService extends Service {
 
     private final Runnable poll = new Runnable() {
         @Override public void run() {
-            if (worker != null && !worker.isShutdown()) worker.execute(HugoService.this::tick);
-            ui.postDelayed(this, 2000);
+            android.os.PowerManager power = getSystemService(android.os.PowerManager.class);
+            if (worker != null && !worker.isShutdown() && (power == null || power.isInteractive())) worker.execute(HugoService.this::tick);
+            ui.postDelayed(this, 4000);
         }
     };
 
@@ -117,7 +118,7 @@ public class HugoService extends Service {
     private Notification notification() {
         return new Notification.Builder(this, ArgentumApp.CH_MONITOR)
                 .setSmallIcon(R.drawable.ic_argentum)
-                .setContentTitle("Hugo · " + Lang.t(this, "Hugo esta vigilando"))
+                .setContentTitle("Hugo · " + Lang.t(this, "Hugo está vigilando"))
                 .setContentText(Lang.t(this, "Desliza desde el borde") + " · ARGENTUM")
                 .setOngoing(true)
                 .build();
@@ -264,10 +265,10 @@ public class HugoService extends Service {
 
         // Encabezado con cronometro y cambio de lado
         LinearLayout header = Ui.row(this);
-        TextView title = Ui.text(this, "X-NEO · HUGO", 18, th.soft, true);
+        TextView title = Ui.text(this, "HUGO", 18, th.soft, true);
         title.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         timerView = Ui.badge(this, elapsedLabel(), Ui.OK);
-        TextView sideBtn = Ui.badge(this, right ? "⇄ Izq" : "⇄ Der", Ui.INK2);
+        TextView sideBtn = Ui.badge(this, right ? "A la izq." : "A la der.", Ui.INK2);
         sideBtn.setOnClickListener(v -> {
             right = !right;
             setSide(this, right);
@@ -283,14 +284,14 @@ public class HugoService extends Service {
         panel.addView(header);
 
         panel.addView(Ui.text(this, th.name + " · " + PrivilegeEngine.backendLabel(this), 11, Ui.INK3, false));
-        status = Ui.text(this, Lang.t(this, "Hugo esta vigilando"), 13, Ui.INK, true);
+        status = Ui.text(this, Lang.t(this, "Hugo está vigilando"), 13, Ui.INK, true);
         status.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
         panel.addView(status);
         logView = Ui.text(this, actionLog, 11.5f, Ui.OK, false);
         logView.setMaxLines(3);
         panel.addView(logView);
 
-        // 4 Modos ZKM-style: Eco / Balance / Cryo / Diablo
+        // Modos rápidos: Eco / Balance / Cryo / Diablo
         LinearLayout modes = Ui.row(this);
         String[][] modeDefs = {{"eco", "Eco"}, {"balance", "Balance"}, {"cryo", "Cryo"}, {"diablo", "Diablo"}};
         for (String[] md : modeDefs) {
@@ -310,7 +311,7 @@ public class HugoService extends Service {
 
         // Controles de Musica multimedia en vivo (sin salir del juego)
         LinearLayout media = Ui.row(this);
-        String[] mKeys = {"⏮ Prev", "⏯ Play", "⏭ Next"};
+        String[] mKeys = {"Anterior", "Pausa", "Siguiente"};
         int[] kCodes = {KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT};
         for (int i = 0; i < 3; i++) {
             final int kc = kCodes[i];
@@ -346,23 +347,26 @@ public class HugoService extends Service {
         panel.addView(shortcuts);
 
         String[] labels = {
-            Lang.t(this, "Optimizar ya"), Lang.t(this, "Captura"),
+            "Liberar RAM", Lang.t(this, "Captura"),
             crosshairOn ? "Mira: ON" : "Mira: OFF", "Hunt: " + ThemeEngine.lensFilter(this),
-            Lang.t(this, "No molestar"), "Limpiar RAM",
-            Lang.t(this, "Ping"), "Glass Studio",
-            "AX Manager", "Album",
+            Lang.t(this, "No molestar"), TouchEngine.running() ? (TouchEngine.recording() ? "Guardar combo" : "Grabar combo") : "Sensi X/Y",
+            Lang.t(this, "Ping"), "Ver toques",
+            "Arsenal", "Álbum",
             Lang.t(this, "Restaurar sistema"), Lang.t(this, "Cerrar")
         };
         View.OnClickListener[] acts = {
-            v -> work(() -> Optimizer.optimize(this)),
+            v -> work(() -> Arsenal.freeRam(this)),
             v -> work(() -> Capture.take(this)),
             v -> toggleCrosshair(),
             v -> cycleLens(),
-            v -> work(() -> Optimizer.applyTweak(this, "dnd", true)),
-            v -> work(() -> AppTemplates.applyBeforeGame(this, currentGamePkg()) + " · " + AxManager.deepTrimCaches(this)),
-            v -> work(() -> "Ping: " + HugoBrain.ping() + " ms"),
-            v -> openActivity(PersonalizeActivity.class),
-            v -> openActivity(AxManagerActivity.class),
+            v -> work(() -> toggleFn("dnd")),
+            v -> {
+                if (TouchEngine.running()) { collapse(); TouchEngineService.send(this, TouchEngineService.ACTION_RECORD); }
+                else openActivity(com.argentum.app.ui.SensiActivity.class);
+            },
+            v -> work(() -> { NetProbe.Result r = NetProbe.ping("1.1.1.1", 6); return r.avg < 0 ? "Sin respuesta de la red" : r.avg + " ms ±" + r.jitter + " · " + r.verdict(); }),
+            v -> work(() -> toggleFn("show_touches")),
+            v -> openActivity(com.argentum.app.ui.ArsenalActivity.class),
             v -> openActivity(AlbumActivity.class),
             v -> work(() -> Optimizer.restore(this)),
             v -> collapse()
@@ -382,7 +386,7 @@ public class HugoService extends Service {
 
         panel.addView(Ui.switchLine(this, Lang.t(this, "Vigilancia en vivo"), "Hugo", monitoring(this), (b, on) -> {
             setMonitoring(this, on);
-            pushLog(on ? "Hugo: monitorizacion activada" : "Hugo: monitorizacion en pausa");
+            pushLog(on ? "Hugo vigila la partida" : "Hugo en pausa");
         }));
 
         panel.setAlpha(0f);
@@ -410,7 +414,7 @@ public class HugoService extends Service {
             if (am == null) return;
             am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, keyCode));
             am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, keyCode));
-            pushLog("Musica: comando enviado");
+            pushLog("Música: comando enviado");
         } catch (Throwable ignored) {}
     }
 
@@ -430,25 +434,31 @@ public class HugoService extends Service {
     private void applyQuickMode(String mode, String label) {
         activeMode = mode;
         work(() -> {
-            if ("eco".equals(mode)) {
-                Optimizer.applyTweak(this, "cpu_boost", false);
-                ShizukuBridge.exec("settings put system peak_refresh_rate 60");
-                return "Modo Eco (60 Hz + ahorro)";
-            } else if ("balance".equals(mode)) {
-                Optimizer.applyTweak(this, "anim", true);
-                return "Modo Balance aplicado";
-            } else if ("cryo".equals(mode)) {
-                Optimizer.applyTweak(this, "cpu_boost", false);
-                Optimizer.applyTweak(this, "standby", true);
-                Optimizer.applyTweak(this, "anim", true);
-                return "Modo Cryo (frio + standby)";
-            } else {
-                return Optimizer.optimize(this);
+            // En partida el modo dura lo que dure la partida; fuera de ella queda fijo.
+            String layer = GameSession.activeGame(this).isEmpty() ? "" : Arsenal.SESSION;
+            String[] on, off;
+            switch (mode) {
+                case "eco": on = new String[]{"hz_60", "standby"}; off = new String[]{"cpu_boost", "hz_lock"}; break;
+                case "balance": on = new String[]{"anim", "wifi_scan"}; off = new String[]{"hz_60", "dim", "cpu_boost"}; break;
+                case "cryo": on = new String[]{"hz_60", "dim", "net_bg"}; off = new String[]{"cpu_boost", "hz_lock"}; break;
+                default: on = new String[]{"cpu_boost", "hz_lock", "anim", "net_bg", "wifi_scan"}; off = new String[]{"hz_60", "dim"};
             }
+            for (String id : off) Arsenal.disable(this, id, layer);
+            int ok = 0;
+            for (String id : on) { Arsenal.Status st = Arsenal.enable(this, id, layer); if (st == Arsenal.Status.OK || st == Arsenal.Status.ALREADY) ok++; }
+            return label + ": " + ok + " de " + on.length + " ajustes activos";
         });
-        pushLog("Modo " + label + " activado");
         collapse();
         ui.postDelayed(this::expand, 220);
+    }
+
+    private String toggleFn(String id) {
+        String layer = GameSession.activeGame(this).isEmpty() ? "" : Arsenal.SESSION;
+        Arsenal.Fn f = Arsenal.find(id);
+        boolean on = getSharedPreferences(PREF, Context.MODE_PRIVATE).getBoolean("fn:" + layer + id, false);
+        getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putBoolean("fn:" + layer + id, !on).apply();
+        if (on) { Arsenal.disable(this, id, layer); return f.title + ": apagado"; }
+        return f.title + ": " + Arsenal.describe(Arsenal.enable(this, id, layer)).toLowerCase(java.util.Locale.ROOT);
     }
 
     private void toggleCrosshair() {
@@ -496,6 +506,8 @@ public class HugoService extends Service {
     }
 
     private void removeAllOverlays() {
+        ui.removeCallbacks(hideNotice);
+        if (notice != null) { try { wm.removeView(notice); } catch (Throwable ignored) {} notice = null; }
         if (handle != null) { try { wm.removeView(handle); } catch (Throwable ignored) {} handle = null; }
         if (crosshairView != null) { try { wm.removeView(crosshairView); } catch (Throwable ignored) {} crosshairView = null; crosshairOn = false; }
         if (lensView != null) { try { wm.removeView(lensView); } catch (Throwable ignored) {} lensView = null; }
@@ -517,12 +529,13 @@ public class HugoService extends Service {
         final String text = HugoBrain.statusText(this, s);
         final String act = decision == null ? "" : decision;
         final String fpsStr = Float.isNaN(s.fps) ? "—" : String.valueOf(Math.round(s.fps));
-        final int pillColor = Float.isNaN(s.fps) ? Ui.SOFT : s.fps >= 58 ? Ui.OK : s.fps >= 42 ? Ui.WARN : Ui.BAD;
-        final String pillTxt = fpsStr + " FPS · " + Math.round(s.temp) + "°C · " + elapsedLabel();
+        final int goal = Math.max(30, HugoBrain.target());
+        final int pillColor = Float.isNaN(s.fps) ? Ui.SOFT : s.fps >= goal * 0.92f ? Ui.OK : s.fps >= goal * 0.75f ? Ui.WARN : Ui.BAD;
+        final String pillTxt = fpsStr + " FPS · " + (Float.isNaN(s.temp) ? "—" : Math.round(s.temp) + "°C") + " · " + elapsedLabel();
         ui.post(() -> {
             if (status != null) status.setText(text);
             if (timerView != null) timerView.setText(elapsedLabel());
-            if (!act.isEmpty()) pushLog(act);
+            if (!act.isEmpty()) { pushLog(act); showNotice(act); }
             if (fpsPill != null) {
                 fpsPill.setText(pillTxt);
                 fpsPill.setTextColor(pillColor);
@@ -530,9 +543,44 @@ public class HugoService extends Service {
         });
     }
 
+    private TextView notice;
+    private final Runnable hideNotice = () -> {
+        if (notice == null) return;
+        final TextView n = notice;
+        notice = null;
+        n.animate().alpha(0f).translationY(-Ui.dp(this, 16)).setDuration(220).withEndAction(() -> { try { wm.removeView(n); } catch (Throwable ignored) {} }).start();
+    };
+
+    /** Aviso breve sobre el juego: qué hizo Hugo, sin robar toques ni pausar la partida. */
+    private void showNotice(String msg) {
+        if (!canDraw(this) || !enabled(this)) return;
+        ui.removeCallbacks(hideNotice);
+        if (notice == null) {
+            ThemeEngine.Theme th = ThemeEngine.current(this);
+            notice = Ui.text(this, "", 12.5f, Ui.INK, true);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xE60B0A12);
+            bg.setCornerRadii(new float[]{Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 14), Ui.dp(this, 14)});
+            bg.setStroke(Ui.dp(this, 1), th.accent2);
+            notice.setBackground(bg);
+            notice.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    android.graphics.PixelFormat.TRANSLUCENT);
+            lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            lp.y = Ui.dp(this, 26);
+            try { wm.addView(notice, lp); } catch (Throwable t) { notice = null; return; }
+            notice.setAlpha(0f);
+            notice.setTranslationY(-Ui.dp(this, 16));
+            notice.animate().alpha(1f).translationY(0f).setDuration(260).setInterpolator(new OvershootInterpolator(1.4f)).start();
+        }
+        notice.setText(msg);
+        ui.postDelayed(hideNotice, 4200);
+    }
+
     private String currentGamePkg() {
-        String id = Launcher.activeGame(this);
-        if (id.isEmpty()) id = getSharedPreferences("argentum_detect", Context.MODE_PRIVATE).getString("game", "");
+        String id = GameSession.activeGame(this);
         if (id.isEmpty()) return "";
         ArgentumDb.Game g = ArgentumDb.get(this).game(id);
         return g == null ? "" : g.pkg;

@@ -2,126 +2,113 @@ package com.argentum.app.ui;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.RectF;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.graphics.drawable.Drawable;
+import android.media.AudioTrack;
+import android.os.BatteryManager;
+import android.os.Build;
 import android.os.Bundle;
-import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 
+import com.argentum.app.core.GraphicsEngine;
 import com.argentum.app.core.Launcher;
+import com.argentum.app.core.PrivilegeEngine;
 import com.argentum.app.core.ThemeEngine;
+import com.argentum.app.core.TouchEngine;
+import com.argentum.app.db.ArgentumDb;
 
-/**
- * Animacion gamer epica a 60fps antes de lanzar el juego:
- * - Energy Cube (cubo giratorio + ondas)
- * - X-Neo Tunnel (tunel de velocidad hiperespacial)
- * - Cryo Wave (onda de cristal frio desde la esquina)
- * - Diablo Pulse (anillos de pulso extremo)
- */
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** Cinemática épica antes de abrir un juego (o intro de la app). Toca para saltar. */
 public class LaunchFxActivity extends Activity {
-    private String gameId = "";
-    private boolean preview = false;
+    private AudioTrack audio;
+    private CinematicView view;
+
+    public static SharedPreferences prefs(Context c) { return c.getSharedPreferences("argentum_fx", Context.MODE_PRIVATE); }
+    public static boolean sound(Context c) { return prefs(c).getBoolean("sound", true); }
+    public static boolean haptics(Context c) { return prefs(c).getBoolean("haptics", true); }
+    public static boolean epicLength(Context c) { return prefs(c).getBoolean("epic", true); }
+    public static boolean introEnabled(Context c) { return prefs(c).getBoolean("intro", true); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
-        gameId = getIntent().getStringExtra("game");
-        preview = getIntent().getBooleanExtra("preview", false);
-        if (gameId == null) gameId = "";
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
 
-        String fx = ThemeEngine.launchFx(this);
-        FxView view = new FxView(this, fx, () -> {
-            if (!preview && !gameId.isEmpty()) Launcher.launchDirect(this, gameId);
+        final String gameId = getIntent().getStringExtra("game");
+        final boolean preview = getIntent().getBooleanExtra("preview", false);
+        final boolean intro = getIntent().getBooleanExtra("intro", false);
+        String fx = getIntent().getStringExtra("fx");
+        if (fx == null) fx = ThemeEngine.launchFx(this);
+        int style = CinematicView.styleFor(fx);
+        int duration = intro ? 1800 : epicLength(this) ? 3200 : 1500;
+
+        ArgentumDb.Game game = gameId == null || gameId.isEmpty() ? null : ArgentumDb.get(this).game(gameId);
+        Drawable icon = null;
+        String title, subtitle;
+        List<String> lines = new ArrayList<>();
+        if (game != null) {
+            try { icon = getPackageManager().getApplicationIcon(game.pkg); } catch (Throwable ignored) {}
+            title = game.name.toUpperCase(Locale.ROOT);
+            subtitle = "MODO COMBATE";
+            lines.addAll(telemetry(this, game.pkg));
+        } else {
+            title = intro ? "CENTRO DE COMBATE" : "VISTA PREVIA";
+            subtitle = Build.MODEL == null ? "" : Build.MODEL.toUpperCase(Locale.ROOT);
+            if (!intro) lines.addAll(telemetry(this, null));
+        }
+
+        view = new CinematicView(this, style, duration, title, subtitle, lines, icon, () -> {
+            if (!preview && !intro && game != null) Launcher.launchDirect(this, gameId);
             finish();
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         });
+        view.setOnClickListener(v -> view.skip());
         setContentView(view);
+        immersive();
+
+        if (sound(this)) audio = FxSynth.play(style, duration);
+        if (haptics(this)) FxSynth.haptics(this, duration);
     }
 
-    private static final class FxView extends View {
-        private final String fx;
-        private final ThemeEngine.Theme th;
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private float progress = 0f;
-
-        FxView(Context c, String fx, Runnable onDone) {
-            super(c);
-            this.fx = fx;
-            this.th = ThemeEngine.current(c);
-            android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f);
-            va.setDuration(920);
-            va.addUpdateListener(a -> {
-                progress = (float) a.getAnimatedValue();
-                invalidate();
-                if (progress >= 1f) {
-                    va.removeAllUpdateListeners();
-                    post(onDone);
-                }
-            });
-            va.start();
+    /** Solo datos reales del teléfono; nada inventado. */
+    static List<String> telemetry(Context c, String pkg) {
+        List<String> lines = new ArrayList<>();
+        switch (PrivilegeEngine.activeBackend()) {
+            case SHIZUKU: lines.add("Motor: Shizuku"); break;
+            case ROOT: lines.add("Motor: Root"); break;
+            case ADB_LOCAL: lines.add("Motor: ADB"); break;
+            default: lines.add("Motor: sin privilegios");
         }
-
-        @Override protected void onDraw(Canvas cv) {
-            int w = getWidth(), h = getHeight();
-            float cx = w / 2f, cy = h / 2f;
-            float fade = progress > 0.78f ? (1f - progress) / 0.22f : 1f;
-            cv.drawColor(Color.argb(Math.round(215 * fade), 6, 6, 12));
-
-            if ("tunnel".equals(fx)) {
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(Ui.dp(getContext(), 3));
-                for (int i = 0; i < 7; i++) {
-                    float t = (progress * 1.4f + i / 7f) % 1f;
-                    float rad = t * Math.max(w, h) * 0.65f;
-                    p.setColor(i % 2 == 0 ? th.accent : th.accent2);
-                    p.setAlpha(Math.round((1f - t) * 230 * fade));
-                    cv.drawCircle(cx, cy, rad, p);
-                }
-            } else if ("cryo".equals(fx)) {
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(Color.parseColor("#38BDF8"));
-                p.setAlpha(Math.round(90 * fade));
-                cv.drawCircle(w, h, progress * (float) Math.hypot(w, h) * 1.1f, p);
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(Ui.dp(getContext(), 4));
-                p.setColor(Color.WHITE);
-                p.setAlpha(Math.round(200 * fade));
-                cv.drawCircle(w, h, progress * (float) Math.hypot(w, h), p);
-            } else if ("diablo".equals(fx)) {
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(Ui.dp(getContext(), 5));
-                for (int i = 0; i < 4; i++) {
-                    p.setColor(i % 2 == 0 ? Color.parseColor("#EF4444") : Color.parseColor("#F97316"));
-                    p.setAlpha(Math.round(210 * fade));
-                    float r = Ui.dp(getContext(), 40 + i * 32) * (0.4f + progress);
-                    cv.drawCircle(cx, cy, r, p);
-                }
-            } else {
-                float size = Ui.dp(getContext(), 54) * (0.6f + 0.5f * (float) Math.sin(progress * Math.PI));
-                cv.save();
-                cv.rotate(progress * 270f, cx, cy);
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(th.accent);
-                p.setAlpha(Math.round(110 * fade));
-                RectF box = new RectF(cx - size, cy - size, cx + size, cy + size);
-                cv.drawRoundRect(box, Ui.dp(getContext(), 14), Ui.dp(getContext(), 14), p);
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(Ui.dp(getContext(), 3));
-                p.setColor(th.soft);
-                p.setAlpha(Math.round(240 * fade));
-                cv.drawRoundRect(box, Ui.dp(getContext(), 14), Ui.dp(getContext(), 14), p);
-                cv.restore();
-            }
-
-            p.setStyle(Paint.Style.FILL);
-            p.setTextAlign(Paint.Align.CENTER);
-            p.setColor(Color.WHITE);
-            p.setAlpha(Math.round(255 * fade));
-            p.setTextSize(Ui.dp(getContext(), 22));
-            p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            cv.drawText("ARGENTUM · BOOST", cx, cy + Ui.dp(getContext(), 110), p);
+        if (TouchEngine.running()) lines.add("Sensi " + TouchEngine.summary(TouchEngine.load(c)));
+        if (pkg != null && GraphicsEngine.active(c, pkg)) {
+            GraphicsEngine.Options o = GraphicsEngine.load(c, pkg);
+            lines.add("Gráficos: " + GraphicsEngine.LEVELS[o.level] + " · " + o.scalePct + "%");
         }
+        float hz = c.getSystemService(android.hardware.display.DisplayManager.class).getDisplay(0).getRefreshRate();
+        Intent bat = c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        int temp = bat == null ? 0 : bat.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10;
+        lines.add("Pantalla " + Math.round(hz) + " Hz" + (temp > 0 ? " · Batería " + temp + "°C" : ""));
+        return lines;
+    }
+
+    private void immersive() {
+        WindowInsetsController ic = getWindow().getDecorView().getWindowInsetsController();
+        if (ic == null) return;
+        ic.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        ic.hide(WindowInsets.Type.systemBars());
+    }
+
+    @Override protected void onDestroy() {
+        if (audio != null) {
+            try { audio.release(); } catch (Throwable ignored) {}
+        }
+        super.onDestroy();
     }
 }

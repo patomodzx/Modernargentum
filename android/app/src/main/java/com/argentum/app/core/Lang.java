@@ -15,7 +15,7 @@ import java.util.Map;
 /** Idioma del dispositivo detectado al entrar, con override manual y fallback en cadena. */
 public final class Lang {
     public static final String[][] LOCALES = {
-        {"auto", "Automatico (dispositivo)"}, {"es", "Español"}, {"en", "English"}, {"in", "Bahasa Indonesia"},
+        {"auto", "Automático (dispositivo)"}, {"es", "Español"}, {"en", "English"}, {"in", "Bahasa Indonesia"},
         {"hi", "हिन्दी"}, {"pt", "Português"}, {"fr", "Français"}, {"de", "Deutsch"}, {"ja", "日本語"},
         {"ko", "한국어"}, {"zh", "中文"}, {"ru", "Русский"}, {"ar", "العربية"}, {"tr", "Türkçe"},
         {"vi", "Tiếng Việt"}, {"th", "ไทย"}

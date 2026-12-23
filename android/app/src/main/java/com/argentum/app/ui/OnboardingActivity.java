@@ -31,9 +31,9 @@ public class OnboardingActivity extends Activity {
         content.removeAllViews();
         content.addView(Ui.text(this, "ARGENTUM", 30, Ui.INK, true));
         content.addView(Ui.text(this, Lang.t(this, "Primeros pasos") + " · " + Lang.t(this, "Idioma") + ": " + Lang.label(this), 15, Ui.SOFT, true));
-        content.addView(Ui.body(this, "Detectamos el idioma de tu telefono al entrar. Puedes cambiarlo cuando quieras en Ajustes → Idioma."));
+        content.addView(Ui.body(this, "Detectamos el idioma de tu teléfono al entrar. Puedes cambiarlo cuando quieras en Ajustes → Idioma."));
 
-        String[] titles = {"Shizuku", Lang.t(this, "Notificaciones"), Lang.t(this, "Panel de borde"), Lang.t(this, "Acceso a estadisticas de uso"), "Hugo"};
+        String[] titles = {"Shizuku", Lang.t(this, "Notificaciones"), Lang.t(this, "Panel de borde"), Lang.t(this, "Acceso a estadísticas de uso"), "Hugo"};
         String[] descs = {
             "Conecta Shizuku y concede el permiso para que los ajustes de sistema funcionen.",
             "Permite POST_NOTIFICATIONS para recibir los avisos de emparejamiento y de Hugo.",
@@ -64,7 +64,7 @@ public class OnboardingActivity extends Activity {
             Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION);
             i.setData(android.net.Uri.parse("package:" + getPackageName())); startActivity(i);
         }));
-        content.addView(Ui.button(this, "4 · " + Lang.t(this, "Acceso a estadisticas de uso"), false, v -> startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))));
+        content.addView(Ui.button(this, "4 · " + Lang.t(this, "Acceso a estadísticas de uso"), false, v -> startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))));
         content.addView(Ui.button(this, Lang.t(this, "Listo") + " · " + Lang.t(this, "Siguiente"), true, v -> {
             HugoService.setEnabled(this, true);
             HugoService.setMonitoring(this, true);

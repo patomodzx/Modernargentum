@@ -15,17 +15,28 @@ public final class ShizukuBridge {
 
     private ShizukuBridge() {}
 
+    private static boolean listening = false;
+
     public static void init(Runnable callback) {
         onChange = callback;
+        PrivilegeEngine.setOnRootResolved(ShizukuBridge::fireOnMain);
+        if (listening) { binderAlive = ping(); return; }
         try {
-            Shizuku.addBinderReceivedListenerSticky(() -> { binderAlive = true; fire(); });
-            Shizuku.addBinderDeadListener(() -> { binderAlive = false; fire(); });
-            Shizuku.addRequestPermissionResultListener((code, result) -> fire());
+            Shizuku.addBinderReceivedListenerSticky(() -> { binderAlive = true; PrivilegeEngine.invalidate(); fire(); });
+            Shizuku.addBinderDeadListener(() -> { binderAlive = false; PrivilegeEngine.invalidate(); fire(); });
+            Shizuku.addRequestPermissionResultListener((code, result) -> { PrivilegeEngine.invalidate(); fire(); });
             binderAlive = Shizuku.pingBinder();
+            listening = true;
         } catch (Throwable t) {
             Log.w(TAG, "Shizuku no disponible", t);
         }
     }
+
+    private static boolean ping() {
+        try { return Shizuku.pingBinder(); } catch (Throwable t) { return false; }
+    }
+
+    private static void fireOnMain() { new android.os.Handler(android.os.Looper.getMainLooper()).post(ShizukuBridge::fire); }
 
     private static void fire() { if (onChange != null) onChange.run(); }
 
@@ -36,7 +47,7 @@ public final class ShizukuBridge {
 
     /** Verdadero si Shizuku, Root o ADB propio estan listos para ejecutar comandos privilegiados. */
     public static boolean isReady() {
-        return isShizukuOnlyReady() || PrivilegeEngine.hasRoot() || PrivilegeEngine.hasLocalAdbShell();
+        return PrivilegeEngine.activeBackend() != PrivilegeEngine.Backend.NONE;
     }
 
     public static boolean isDenied() {
@@ -44,22 +55,25 @@ public final class ShizukuBridge {
     }
 
     public static String status() {
-        if (PrivilegeEngine.hasRoot()) return "LISTO_ROOT";
-        if (PrivilegeEngine.hasLocalAdbShell() && !isShizukuOnlyReady()) return "LISTO_ADB";
+        PrivilegeEngine.Backend b = PrivilegeEngine.activeBackend();
+        if (b == PrivilegeEngine.Backend.ROOT) return "LISTO_ROOT";
+        if (b == PrivilegeEngine.Backend.ADB_LOCAL) return "LISTO_ADB";
+        if (b == PrivilegeEngine.Backend.SHIZUKU) return "LISTO";
         try {
             if (!Shizuku.pingBinder()) return binderAlive ? "CONECTANDO" : "SHIZUKU_APAGADO";
             if (Shizuku.isPreV11()) return "VERSION_ANTIGUA";
-            if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) return "LISTO";
             return isDenied() ? "PERMISO_DENEGADO" : "FALTA_PERMISO";
         } catch (Throwable t) { return "SHIZUKU_APAGADO"; }
     }
 
     public static String uid() {
         try {
-            if (isShizukuOnlyReady()) return String.valueOf(Shizuku.getUid());
-            if (PrivilegeEngine.hasRoot()) return "0";
-            if (PrivilegeEngine.hasLocalAdbShell()) return "2000";
-            return "-";
+            switch (PrivilegeEngine.activeBackend()) {
+                case SHIZUKU: return String.valueOf(Shizuku.getUid());
+                case ROOT: return "0";
+                case ADB_LOCAL: return "2000";
+                default: return "-";
+            }
         } catch (Throwable t) { return "-"; }
     }
 

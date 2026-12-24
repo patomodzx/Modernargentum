@@ -1,0 +1,20 @@
+name: Motor tactil
+on:
+  workflow_dispatch:
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar libargtouch.so
+        run: |
+          SRC=$(dirname "$(find . -name argtouch.c | head -1)")
+          BIN=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
+          for p in arm64-v8a:aarch64-linux-android23 armeabi-v7a:armv7a-linux-androideabi23; do
+            abi=${p%%:*}; mkdir -p out/$abi
+            $BIN/${p##*:}-clang -O2 -fPIE -pie -o out/$abi/libargtouch.so $SRC/argtouch.c $SRC/argtouch_core.c -lm
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motor-tactil
+          path: out

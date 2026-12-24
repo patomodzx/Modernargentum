@@ -98,9 +98,26 @@ class GameSpaceService : Service() {
     }
 
     // ── pestaña lateral ────────────────────────────────────────────
+    // ── estilo gamer ───────────────────────────────────────────────
+    private val NEON = Color.parseColor("#FF2A45")
+    private fun soft(a: Int) = Color.argb(a, 255, 42, 69)
+    private fun cut(c: Int, stroke: Int, top: Int = Color.argb(240, 34, 30, 38), bottom: Int = Color.argb(240, 16, 15, 20)) =
+        CutDrawable(dp(c).toFloat(), top, bottom, stroke, dp(1).toFloat())
+    private fun neonTile(on: Boolean) = android.graphics.drawable.RippleDrawable(
+        ColorStateList.valueOf(soft(110)),
+        if (on) cut(14, NEON, Color.argb(255, 120, 12, 32), Color.argb(255, 50, 6, 16)) else cut(14, soft(60)), null)
+
+    private fun hugo() {
+        val bat = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val temp = (bat?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10
+        val mode = if (temp >= 42) 0 else if (temp >= 38) 1 else 2
+        applyPerf(mode); cleanRam()
+        toast("Hugo: $temp° → " + listOf("Equilibrio (enfriando)", "Rendimiento", "Extremo")[mode])
+    }
+
     private fun buildHandle() {
         val v = View(this).apply {
-            background = shape(Color.argb(210, Color.red(Pal.accent), Color.green(Pal.accent), Color.blue(Pal.accent)), 6f)
+            background = shape(Color.argb(210, Color.red(NEON), Color.green(NEON), Color.blue(NEON)), 6f)
             alpha = 0.85f
         }
         hp = WindowManager.LayoutParams(dp(9), dp(86), overlayType(),
@@ -129,7 +146,7 @@ class GameSpaceService : Service() {
 
     // ── panel ──────────────────────────────────────────────────────
     private fun chipStat(label: String): Pair<LinearLayout, TextView> {
-        val box = vbox().apply { background = shape(Pal.surface2, 16f); setPadding(dp(8), dp(7), dp(8), dp(7)); gravity = Gravity.CENTER_HORIZONTAL }
+        val box = vbox().apply { background = cut(8, soft(90)); setPadding(dp(8), dp(7), dp(8), dp(7)); gravity = Gravity.CENTER_HORIZONTAL }
         val v = text("--", 15f, Pal.text, 2)
         box.addView(v); box.addView(text(label, 10f, Pal.text3))
         return box to v
@@ -139,12 +156,12 @@ class GameSpaceService : Service() {
         val box = vbox().apply {
             gravity = Gravity.CENTER
             setPadding(dp(4), dp(10), dp(4), dp(8))
-            background = rippled(if (on) Pal.soft(60) else Pal.surface2, 20f, if (on) Pal.accent else Color.TRANSPARENT, if (on) 1.4f else 0f)
+            background = neonTile(on)
             isClickable = true
             setOnClickListener { onClick() }
         }
-        box.addView(icon(iconRes, 24, if (on) Pal.accent else Pal.text))
-        val l = text(label, 10.5f, if (on) Pal.accent else Pal.text2, 1).apply { gravity = Gravity.CENTER; setPadding(0, dp(5), 0, 0); maxLines = 1 }
+        box.addView(icon(iconRes, 24, if (on) NEON else Pal.text))
+        val l = text(label, 10.5f, if (on) NEON else Pal.text2, 1).apply { gravity = Gravity.CENTER; setPadding(0, dp(5), 0, 0); maxLines = 1 }
         box.addView(l)
         tileLabels[key] = l; tileBoxes[key] = box
         return box
@@ -152,9 +169,9 @@ class GameSpaceService : Service() {
 
     private fun setTileOn(key: String, on: Boolean, label: String? = null) {
         val box = tileBoxes[key] ?: return; val l = tileLabels[key] ?: return
-        box.background = rippled(if (on) Pal.soft(60) else Pal.surface2, 20f, if (on) Pal.accent else Color.TRANSPARENT, if (on) 1.4f else 0f)
-        l.setTextColor(if (on) Pal.accent else Pal.text2)
-        (box as LinearLayout).getChildAt(0).let { (it as android.widget.ImageView).setColorFilter(if (on) Pal.accent else Pal.text) }
+        box.background = neonTile(on)
+        l.setTextColor(if (on) NEON else Pal.text2)
+        (box as LinearLayout).getChildAt(0).let { (it as android.widget.ImageView).setColorFilter(if (on) NEON else Pal.text) }
         if (label != null) l.text = label
     }
 
@@ -163,7 +180,7 @@ class GameSpaceService : Service() {
         row.addView(icon(iconRes, 20, Pal.text2).apply { layoutParams = lp(dp(20), dp(20), r = dp(10)) })
         val sb = SeekBar(this).apply {
             this.max = max; progress = start
-            progressTintList = ColorStateList.valueOf(Pal.accent); thumbTintList = ColorStateList.valueOf(Pal.accent)
+            progressTintList = ColorStateList.valueOf(NEON); thumbTintList = ColorStateList.valueOf(NEON)
             progressBackgroundTintList = ColorStateList.valueOf(Pal.outline)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) { if (user) onChange(p, false) }
@@ -177,12 +194,12 @@ class GameSpaceService : Service() {
 
     private fun buildPanel(): View {
         perfSeg.clear(); tileLabels.clear(); tileBoxes.clear()
-        val root = vbox().apply { background = shape(Color.argb(247, 18, 20, 26), 30f, Pal.soft(110), 1.2f); setPadding(dp(16), dp(14), dp(16), dp(14)) }
+        val root = vbox().apply { background = cut(26, NEON, Color.argb(250, 46, 8, 16), Color.argb(250, 8, 8, 12)); setPadding(dp(16), dp(14), dp(16), dp(14)) }
 
         // cabecera
         val head = hbox().apply { layoutParams = lp(b = dp(10)) }
-        head.addView(icon(R.drawable.ic_bolt, 20, Pal.accent).apply { layoutParams = lp(dp(20), dp(20), r = dp(8)) })
-        val ht = vbox(); ht.addView(text("Game Space", 15.5f, Pal.text, 2))
+        head.addView(icon(R.drawable.ic_bolt, 20, NEON).apply { layoutParams = lp(dp(20), dp(20), r = dp(8)) })
+        val ht = vbox(); ht.addView(text("ARGENTUM // GAME CORE", 14f, Pal.text, 2))
         tTime = text("Jugando 00:00", 11f, Pal.text3); ht.addView(tTime)
         head.addView(ht, lp(0, WRAP, 1f))
         head.addView(FrameLayout(this).apply {
@@ -198,6 +215,12 @@ class GameSpaceService : Service() {
         tFps = a.second; tTemp = b.second; tRam = c.second; tBat = d.second; tPing = pg.second
         listOf(a, b, pg, c, d).forEachIndexed { i, p -> stats.addView(p.first, lp(0, WRAP, 1f, r = if (i < 4) dp(5) else 0)) }
         root.addView(stats)
+
+        root.addView(text("⚡ HUGO: AJUSTAR AHORA", 13f, Color.WHITE, 2).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(11), 0, dp(11)); isClickable = true
+            background = cut(12, NEON, Color.argb(255, 190, 16, 44), Color.argb(255, 90, 6, 22))
+            layoutParams = lp(b = dp(10)); setOnClickListener { hugo() }
+        })
 
         // rendimiento
         root.addView(text("Rendimiento", 11.5f, Pal.text3, 1).apply { setPadding(dp(4), 0, 0, dp(5)) })
@@ -261,6 +284,10 @@ class GameSpaceService : Service() {
         v.translationX = (if (right) 1 else -1) * dp(360).toFloat(); v.alpha = 0f
         try { wm.addView(v, pp) } catch (_: Exception) { open = false; handle?.visibility = View.VISIBLE; return }
         v.animate().translationX(0f).alpha(1f).setDuration(320).setInterpolator(OvershootInterpolator(0.9f)).start()
+        tileBoxes.values.forEachIndexed { i, t ->
+            t.alpha = 0f; t.scaleX = 0.6f; t.scaleY = 0.6f
+            t.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(120L + i * 28L).setDuration(220).start()
+        }
         Ping.acquire(); frames = 0; lastFpsMs = SystemClock.elapsedRealtime()
         Choreographer.getInstance().postFrameCallback(choreo)
         updateStats()
@@ -319,8 +346,8 @@ class GameSpaceService : Service() {
         val sel = Catalog.profiles.take(3).indexOfFirst { it.ids == cur }
         perfSeg.forEachIndexed { i, t ->
             val on = i == sel
-            t.background = if (on) shape(Pal.accent, 20f) else null
-            t.setTextColor(if (on) Pal.onAccent() else Pal.text2)
+            t.background = if (on) shape(NEON, 20f) else null
+            t.setTextColor(if (on) Color.WHITE else Pal.text2)
         }
     }
 
@@ -440,4 +467,24 @@ class GameSpaceService : Service() {
         panel = null; handle = null
         super.onDestroy()
     }
+}
+
+/** Fondo con esquinas cortadas y borde neón. */
+class CutDrawable(private val c: Float, private val top: Int, private val bottom: Int, private val line: Int, private val w: Float) : android.graphics.drawable.Drawable() {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    override fun draw(canvas: android.graphics.Canvas) {
+        val l = bounds.left + w; val t = bounds.top + w; val r = bounds.right - w; val b = bounds.bottom - w
+        val path = android.graphics.Path().apply {
+            moveTo(l + c, t); lineTo(r, t); lineTo(r, b - c); lineTo(r - c, b); lineTo(l, b); lineTo(l, t + c); close()
+        }
+        p.style = android.graphics.Paint.Style.FILL; p.color = Color.WHITE
+        p.shader = android.graphics.LinearGradient(0f, t, 0f, b, top, bottom, android.graphics.Shader.TileMode.CLAMP)
+        canvas.drawPath(path, p)
+        p.shader = null; p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = w; p.color = line
+        canvas.drawPath(path, p)
+    }
+    override fun setAlpha(alpha: Int) { p.alpha = alpha }
+    override fun setColorFilter(cf: android.graphics.ColorFilter?) { p.colorFilter = cf }
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }

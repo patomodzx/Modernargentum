@@ -346,6 +346,8 @@ body,#app,.top,#pages,.dock,.tabs{background:#121212!important}
 @keyframes hgBar{from{transform:scaleX(0)}}
 @keyframes hgOut{to{opacity:0;transform:scale(1.15);visibility:hidden}}
 button:active{transform:scale(.96)}
+.tools .act{animation:hgIn2 .4s ease backwards}.tools .act:nth-child(2){animation-delay:.06s}.tools .act:nth-child(3){animation-delay:.12s}.tools .act:nth-child(n+4){animation-delay:.18s}
+@keyframes hgIn2{from{opacity:0;transform:translateY(14px) scale(.94)}}
 </style>
 </head>
 <body><div id="hgIntro" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 4 90 27v46L50 96 10 73V27Z"/><path d="M30 72 50 26l20 46M38 56h24"/></svg><b>ARGENTUM</b><i></i><small>Hugo está contigo</small></div>
@@ -673,7 +675,7 @@ function openChat(){
 function closeChat(){$("#chat").classList.remove("on");$("#veil").classList.remove("on");$("#veil").dataset.act="close";$("#chatIn").blur()}
 function ask(q){if(!q.trim())return;bubble(q,true);
  const t=document.createElement("div");t.className="m ai typing";t.innerHTML="<i></i><i></i><i></i>";$("#msgs").appendChild(t);$("#msgs").scrollTop=1e9;
- const a=answer(q);setTimeout(()=>{t.remove();bubble(a,false);window.hgSay&&hgSay(a)},350+Math.min(900,a.length*3))}
+ const a=answer(q);setTimeout(()=>{t.remove();bubble(a,false);},350+Math.min(900,a.length*3))}
 
 /* ───────────────────────── eventos ───────────────────────── */
 let holdT=0,held=false;
@@ -744,7 +746,7 @@ answer=function(raw){
 [/sensib|mira/,"Empieza en ×2 y sube poco a poco en entrenamiento. Solo actúa con el juego en horizontal."],
 [/shizuku/,"Abre Shizuku, inícialo con depuración inalámbrica y dale permiso a ARGENTUM."],
 [/plugin/,"Los plugins en ZIP todavía no están disponibles."],
-[/consola|comando/,"Toca el botón >_ para abrir la consola. Usa solo comandos que entiendas."],
+[/consola|comando/,"La consola está en Herramientas. Usa solo comandos que entiendas."],
 [/chiste/,"Mi teléfono tenía tanto lag que ayer me contestó el saludo de la semana pasada."]];
   const f=F.find(x=>x[0].test(q));if(f)return f[1];
   return _ans(raw);
@@ -799,7 +801,7 @@ function benchCard(){const b=S.bench||{},pa=(b.a||"").split("|").map(Number),pb=
  ${has2?`<div class="tile"><small>2.ª medición · 1 hilo</small><b>${pb[0]}${fmt(d(0))}</b></div><div class="tile"><small>2.ª · ${pb[2]} núcleos</small><b>${pb[1]}${fmt(d(1))}</b></div>`:""}</div>`:""}
  <div class="row" style="margin-top:14px;gap:10px"><button class="btn f" id="benchBtn" data-act="bench">${has2?"Medir otra vez":has?"Medir DESPUÉS":"Medir ANTES"}</button>${has?`<button class="btn g s" data-act="benchReset" style="flex:none">Reiniciar</button>`:""}</div>
  <div class="muted" style="margin-top:10px">La medición dura 2 segundos y varía un poco (calor, apps abiertas). Compara siempre en las mismas condiciones.</div></div>`}
-function toolsCard(){return `<div class="eyebrow">Herramientas</div><div class="tools">
+function toolsCard(){return `<div class="eyebrow">Herramientas</div><div class="tools"><button class="act" data-hg="term"><div class="ic" style="font:700 16px monospace">&gt;_</div><b>Consola</b></button>
  <button class="act" data-act="tFlu"><div class="ic">${ico("speed")}</div><b>Prueba de fluidez</b><small>FPS reales y tirones</small></button>
  <button class="act" data-act="tTouch"><div class="ic">${ico("game")}</div><b>Prueba táctil</b><small>Multitoque y muestreo</small></button>
  <button class="act" data-act="tTech"><div class="ic">${ico("tune")}</div><b>Ficha técnica</b><small>CPU, RAM, pantalla…</small></button>
@@ -1044,7 +1046,7 @@ function tpadInit(){const p=$("#tpad");if(!p||p.firstChild)return;const cv=docum
  ["pointerup","pointercancel"].forEach(t=>p.addEventListener(t,()=>{last=null}))}
 
 /* ── herramientas táctiles nuevas ── */
-toolsCard=function(){return `<div class="eyebrow">Herramientas</div><div class="tools">
+toolsCard=function(){return `<div class="eyebrow">Herramientas</div><div class="tools"><button class="act" data-hg="term"><div class="ic" style="font:700 16px monospace">&gt;_</div><b>Consola</b></button>
  <button class="act" data-act="tFlu"><div class="ic">${ico("speed")}</div><b>Prueba de fluidez</b><small>FPS reales y tirones</small></button>
  <button class="act" data-act="tTouch"><div class="ic">${ico("game")}</div><b>Prueba táctil</b><small>Multitoque</small></button>
  <button class="act" data-act="tHz"><div class="ic">${ico("bolt")}</div><b>Hz de la pantalla táctil</b><small>Mide el muestreo</small></button>
@@ -1128,7 +1130,7 @@ if(s.modo==="pausa"||s.modo==="mantenimiento")return box("adLock",s.modo==="paus
 if(s.aviso&&get("adSeen")!==s.aviso)box("adMsg","Aviso",s.aviso,"Entendido",d=>{set("adSeen",s.aviso);d.remove()})}
 async function check(force){if(!force&&Date.now()-(+get("adAt")||0)<9e5)return;
 try{const r=await fetch(U,{signal:AbortSignal.timeout(5000)});if(!r.ok)return;const s=await r.json();set("adAt",Date.now());set("adState",JSON.stringify(s));apply(s)}catch(e){}}
-if(get("adNews")!=="1.1b")box("adNews","🚀 Novedades 1.1 Beta","🤖 Hugo y Jenni con voz\nElige quién te habla, color, velocidad y tono\n\n💻 Consola estilo Linux\nEjecuta comandos con Shizuku\n\n🎮 Panel TURBO CORE\nEstilo gamer y se mueve de lado\n\n🎯 Motor de sensibilidad\nSolo actúa con el juego en horizontal\n\n⚡ Hugo optimiza tu partida\nLimpia RAM y vigila el calor\n\n🌎 Inglés y portugués\nEn los menús principales\n\n✨ Nueva animación de entrada\n\n📢 Avisos y actualizaciones desde la app","Continuar",d=>{set("adNews","1.1b");d.remove()});
+if(get("adNews")!=="1.1b")box("adNews","🚀 Novedades 1.1 Beta","🤖 Hugo responde más\nSaludos y dudas comunes, sin internet\n\n💻 Consola estilo Linux\nEjecuta comandos con Shizuku\n\n🎮 Panel TURBO CORE\nEstilo gamer y se mueve de lado\n\n🎯 Motor de sensibilidad\nSolo actúa con el juego en horizontal\n\n⚡ Hugo optimiza tu partida\nLimpia RAM y vigila el calor\n\n🌎 Inglés y portugués\nEn los menús principales\n\n✨ Nueva animación de entrada\n\n📢 Avisos y actualizaciones desde la app","Continuar",d=>{set("adNews","1.1b");d.remove()});
 const APP="1.1";const older=(a,b)=>{const x=a.split("."),y=String(b).split(".");for(let i=0;i<3;i++){const d=(+x[i]||0)-(+y[i]||0);if(d)return d<0}return false};const base=apply;apply=s=>{base(s);document.getElementById("adMin")?.remove();
 if(s.minima&&older(APP,s.minima))return box("adMin","Actualización necesaria","Tu versión "+APP+" ya no funciona. Descarga la "+s.minima+" o más nueva.","Descargar",()=>{if(/^https:\/\//.test(s.url||""))location.href=s.url});if(s.url&&/^https:\/\//.test(s.url)&&s.version&&s.version!==APP&&!document.getElementById("adLock")&&(s.obligatoria||get("adUp")!==s.version))
 box("adUp","Nueva versión "+s.version,s.obligatoria?"Actualiza para seguir usando ARGENTUM.":"Ya puedes descargarla.","Descargar",d=>{if(!s.obligatoria){set("adUp",s.version);d.remove()}location.href=s.url})};
@@ -1146,19 +1148,10 @@ check(true);document.addEventListener("visibilitychange",()=>document.hidden||ch
 #orb.talk{animation-duration:.6s}
 @keyframes orb{33%{border-radius:58% 42% 40% 60%;transform:rotate(120deg) scale(1.08)}66%{border-radius:40% 60% 60% 40%;transform:rotate(240deg) scale(.94)}}
 </style>
-<button class="hgF" style="bottom:150px" id="bT">&gt;_</button><button class="hgF" style="bottom:204px" id="bV">◉</button>
 <div class="hgW" id="wT"><div id="term"><header><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>hugo@argentum ~</span></header><pre id="tout">Consola lista. Usa Shizuku. Ojo: los comandos cambian tu teléfono de verdad.
 </pre></div><input id="tin" placeholder="getprop ro.product.model" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="b" id="trun">Ejecutar</button><button class="b" data-x>Cerrar</button></div>
-<div class="hgW" id="wV" style="overflow:auto"><div id="orb"></div><h2 id="vn" style="text-align:center;margin:0"></h2><button class="b" id="vwho">Cambiar Hugo / Jenni</button><label>Velocidad<input type="range" id="vr" min="0.6" max="1.8" step="0.1" style="width:100%"></label><label>Tono<input type="range" id="vp" min="0.6" max="1.6" step="0.1" style="width:100%"></label><label><input type="checkbox" id="von"> Leer respuestas en voz</label><div id="vc" style="display:flex;gap:10px;justify-content:center"></div><button class="b" id="vt">Probar voz</button><button class="b" data-x>Cerrar</button></div>
-<script>(()=>{const $=i=>document.getElementById(i),g=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let who=g("vwho","Hugo"),timer;const paint=c=>{$("orb").style.setProperty("--c",c);s("vc",c)},name=()=>$("vn").textContent=who;
-$("vr").value=g("vr",1);$("vp").value=g("vp",.9);$("von").checked=g("von","1")==="1";paint(g("vc","#7b2fff"));name();
-window.hgSay=(t,force)=>{if(!force&&g("von","1")!=="1")return;const x=String(t).replace(/<[^>]*>/g," ").replace(/\p{Extended_Pictographic}/gu,"");window.Argentum&&Argentum.speak&&Argentum.speak(x,+g("vr",1),+g("vp",.9));$("orb").className="talk";clearTimeout(timer);timer=setTimeout(()=>$("orb").className="",Math.min(15000,x.length*70/g("vr",1)))};
-$("vr").onchange=e=>s("vr",e.target.value);$("vp").onchange=e=>s("vp",e.target.value);$("von").onchange=e=>s("von",e.target.checked?"1":"0");
-$("vwho").onclick=()=>{who=who==="Hugo"?"Jenni":"Hugo";s("vwho",who);const p=who==="Hugo"?.9:1.25;$("vp").value=p;s("vp",p);name()};
-["#7b2fff","#ff2a45","#2ad4ff","#3cf07a","#ffb020"].forEach(c=>{const b=document.createElement("button");b.style.cssText="width:34px;height:34px;border-radius:50%;border:0;background:"+c;b.onclick=()=>paint(c);$("vc").append(b)});
-$("vt").onclick=()=>hgSay("Hola, soy "+who+". Estoy listo para ayudarte en tu partida.",true);
-$("bT").onclick=()=>$("wT").style.display="flex";$("bV").onclick=()=>$("wV").style.display="flex";
+<script>(()=>{const $=i=>document.getElementById(i);
+document.addEventListener("click",e=>{if(e.target.closest("[data-hg=term]"))$("wT").style.display="flex"});
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>b.parentNode.style.display="none");
 const out=t=>{$("tout").textContent+=t+"\n";$("term").scrollTop=1e9};let armed="";
 window.hgOut=(t,ok)=>{out(t||(ok?"(listo)":"(error)"));$("trun").disabled=false};

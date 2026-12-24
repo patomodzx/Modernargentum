@@ -222,8 +222,8 @@ class GameSpaceService : Service() {
         head.addView(text("⇄", 17f, Pal.text, 2).apply {
             gravity = Gravity.CENTER; background = rippled(Pal.surface2, 18f); layoutParams = lp(dp(36), dp(36), r = dp(8)); isClickable = true
             setOnClickListener {
-                prefs.edit().putInt("gs_side", if (right) 0 else 1).apply()
-                val g = if (right) Gravity.END else Gravity.START
+                prefs.edit().putInt("gs_side", if (this@GameSpaceService.right) 0 else 1).apply()
+                val g = if (this@GameSpaceService.right) Gravity.END else Gravity.START
                 pp.gravity = Gravity.CENTER_VERTICAL or g; hp.gravity = Gravity.TOP or g
                 try { panel?.let { wm.updateViewLayout(it, pp) }; handle?.let { wm.updateViewLayout(it, hp) } } catch (_: Exception) { }
             }

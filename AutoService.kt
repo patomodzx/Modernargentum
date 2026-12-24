@@ -107,7 +107,7 @@ class AutoService : Service() {
         return s
     }
 
-    private val ignore = setOf("com.android.systemui", "android", packageName, "com.google.android.inputmethod.latin", "com.samsung.android.honeyboard")
+    private val ignore by lazy { setOf("com.android.systemui", "android", packageName, "com.google.android.inputmethod.latin", "com.samsung.android.honeyboard") }
 
     private fun foreground(): String? {
         if (!hasUsage(this)) return null

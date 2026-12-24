@@ -307,13 +307,53 @@ body.oled{--bg:#000;--s1:#09090B;--s2:#15151A;--s3:#1E1E26;--line:#27272F}
 
 @media (prefers-reduced-motion:reduce){.ai-btn::after{animation:none}}
 </style>
+<style id="estilo-plano">
+:root{--bg:#121212!important;--s1:#1e1e20!important;--s2:#29292c!important;--s3:#36274a!important;--line:#333336!important;--r:26px!important}
+body,#app,.top,#pages,.dock,.tabs{background:#121212!important}
+#app::before,.btn::after{display:none!important}
+.card,.act,.game,.tile{background:#1e1e20!important;box-shadow:none!important;border-radius:26px!important}
+.tile,.card .card{background:#29292c!important}
+.btn{background:#36274a!important;color:#ece6f5!important;box-shadow:none!important;border:0!important;border-radius:999px!important;min-height:52px}
+.btn.f,.btn.xl{background:#7b2fff!important;color:#fff!important}
+.chip,.seg button{background:#1e1e20!important;border:1.5px solid #333336!important;border-radius:18px!important;color:#a8a6ae!important}
+.chip.on,.seg button.on{background:#36274a!important;border-color:#d98cff!important;color:#d98cff!important}
+.tg{background:#29292c!important;border:2px solid #84818d!important}
+.tg.on{background:#7b2fff!important;border-color:#7b2fff!important}
+.bar-conn{background:#7b2fff!important;border:0!important;box-shadow:none!important;color:#fff!important}
+.bar-conn.on{background:#1e1e20!important;border:2px solid #d98cff!important}
+.bar-conn small{color:#e9dcff!important}
+.bar-conn.on small,.bar-conn.on .pic{color:#34d399!important}
+.tabs{display:flex}
+.tab{flex:1;display:flex!important;flex-direction:column;align-items:center;text-align:center;padding-left:0!important;padding-right:0!important}
+.tab.on .pill{background:#36274a!important;box-shadow:none!important;color:#d98cff!important}
+.sheet{background:#1b1b1d!important}
+.step{flex-shrink:0;height:auto!important;min-height:max-content;overflow:visible!important}
+.sheet .bd>*{flex-shrink:0}
+</style>
+<style>
+#hgIntro{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:18px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#2a0d55,#08070c 65%);color:#fff;animation:hgOut .5s 2.6s forwards}
+#hgIntro:before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(#7b2fff22 0 4deg,#0000 4deg 20deg);animation:hgSpin 6s linear infinite}
+#hgIntro>*{position:relative}
+#hgIntro svg{width:140px;filter:drop-shadow(0 0 14px #9b5cff);animation:hgPop .8s cubic-bezier(.2,1.6,.4,1) both}
+#hgIntro path{fill:none;stroke:#d98cff;stroke-width:4;stroke-dasharray:400;animation:hgDraw 1.4s ease both}
+#hgIntro b{font:900 32px sans-serif;letter-spacing:.25em;animation:hgWord .9s .7s ease both}
+#hgIntro small{color:#d98cff;animation:hgWord .9s 1.2s ease both}
+#hgIntro i{width:200px;height:4px;border-radius:4px;background:linear-gradient(90deg,#7b2fff,#ff2a45);transform-origin:left;animation:hgBar 2.4s ease both}
+@keyframes hgSpin{to{transform:rotate(1turn)}}
+@keyframes hgPop{from{opacity:0;transform:scale(.2) rotate(-120deg)}}
+@keyframes hgDraw{from{stroke-dashoffset:400}}
+@keyframes hgWord{from{opacity:0;letter-spacing:.8em;transform:translateY(14px)}}
+@keyframes hgBar{from{transform:scaleX(0)}}
+@keyframes hgOut{to{opacity:0;transform:scale(1.15);visibility:hidden}}
+button:active{transform:scale(.96)}
+</style>
 </head>
-<body>
+<body><div id="hgIntro" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 4 90 27v46L50 96 10 73V27Z"/><path d="M30 72 50 26l20 46M38 56h24"/></svg><b>ARGENTUM</b><i></i><small>Hugo está contigo</small></div>
 <div id="app">
   <header class="top">
     <div class="logo"><svg viewBox="0 0 64 64"><path d="M35.5 6 15 36h12.5L27 58l22-31H35L40.5 6Z"/></svg></div>
     <div class="tt"><h1 class="disp">ARGENT<span style="color:var(--ac)">UM</span></h1><div class="by">by PatoModzX · Team ModzX</div></div>
-    <button class="ai-btn" data-act="chat" aria-label="Abrir AR-IA, el asistente"><span id="aiIco"></span><i class="ai-dot"></i></button>
+    <button class="ai-btn" data-act="chat" aria-label="Abrir Hugo, el asistente"><span id="aiIco"></span><i class="ai-dot"></i></button>
   </header>
   <main id="pages">
     <section class="page on" id="p-inicio"></section>
@@ -328,10 +368,10 @@ body.oled{--bg:#000;--s1:#09090B;--s2:#15151A;--s3:#1E1E26;--line:#27272F}
 <div class="veil" id="veil" data-act="close"></div>
 <div class="sheet" id="sheet"></div>
 
-<div class="chat" id="chat" role="dialog" aria-label="AR-IA">
+<div class="chat" id="chat" role="dialog" aria-label="Hugo">
   <div class="hd">
     <div class="face" id="chatFace"></div>
-    <div class="grow"><div class="h3">AR-IA</div><div class="muted" id="chatSub">en línea · gratis · en tu teléfono</div></div>
+    <div class="grow"><div class="h3">Hugo</div><div class="muted" id="chatSub">en línea · gratis · en tu teléfono</div></div>
     <button class="x" data-act="chatx" aria-label="Cerrar chat"><span id="xIco"></span></button>
   </div>
   <div class="msgs" id="msgs"></div>
@@ -487,7 +527,7 @@ function openSheet(key,title,sub,body,footer){
 function closeSheet(){sheetKey="";$("#sheet").classList.remove("on");$("#veil").classList.remove("on")}
 function sConnect(){
  const sh=S.shizuku,wl=[
-  "Conéctate a una red WiFi.","Activa las Opciones de desarrollador: Ajustes → Acerca del teléfono → toca 7 veces «Número de compilación».",
+  "Conéctate a una red WiFi.","Activa las Opciones de desarrollador: Ajustes › Acerca del teléfono › toca 7 veces «Número de compilación».",
   "En Opciones de desarrollador activa «Depuración inalámbrica».","Toca «Iniciar emparejamiento» aquí abajo: te saldrá una notificación de ARGENTUM.",
   "En Depuración inalámbrica toca «Emparejar dispositivo con código de vinculación». Aparece un código de 6 dígitos.","Baja la barra de notificaciones, toca «Introducir código» y escríbelo. ¡Listo! Se conecta solo."];
  const sLabel=S.mode==="SHIZUKU"?"Shizuku listo ✓":!sh.installed?"Instalar Shizuku":!sh.running?"Abrir Shizuku":!sh.granted?"Autorizar ARGENTUM":"Shizuku listo ✓";
@@ -546,7 +586,7 @@ function scan(done){
  step();
 }
 
-/* ───────────────────────── AR-IA ───────────────────────── */
+/* ───────────────────────── Hugo ───────────────────────── */
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ\s]/g," ").replace(/\s+/g," ").trim();
 function lev(a,b){if(a===b)return 0;if(Math.abs(a.length-b.length)>1)return 9;const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];}for(let j=0;j<=b.length;j++)m[0][j]=j;
  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
@@ -559,13 +599,13 @@ const D=()=>S.dev;
 const GAMES={"free fire":"Free Fire","freefire":"Free Fire","codm":"CODM","call of duty":"CODM","pubg":"PUBG Mobile","mobile legends":"Mobile Legends","mlbb":"Mobile Legends","wild rift":"Wild Rift","genshin":"Genshin Impact","roblox":"Roblox","minecraft":"Minecraft","fortnite":"Fortnite","brawl":"Brawl Stars","clash":"Clash Royale","among":"Among Us"};
 const INTENTS=[
  {id:"hola",k:["hola","buenas","hey","ola","saludos","buen dia","buenos dias","buenas tardes","buenas noches","que onda","que tal","quiubo","wenas"],w:3,short:true,
-  r:()=>`${pick(["¡Buenas","¡Hola","¡Qué onda","¡Hey"])}${S.user?", "+S.user:""}! ${pick(["Soy AR-IA, tu compa del teléfono.","Aquí AR-IA, lista para ayudarte.","Qué gusto verte por aquí."])} Puedo con lag, batería, calor, almacenamiento, WhatsApp, juegos o con cómo usar ARGENTUM. ¿Qué te pasa?`},
+  r:()=>`${pick(["¡Buenas","¡Hola","¡Qué onda","¡Hey"])}${S.user?", "+S.user:""}! ${pick(["Soy Hugo, tu compa del teléfono.","Aquí Hugo, listo para ayudarte.","Qué gusto verte por aquí."])} Puedo con lag, batería, calor, almacenamiento, WhatsApp, juegos o con cómo usar ARGENTUM. ¿Qué te pasa?`},
  {id:"estas",k:["como estas","como te va","como andas","todo bien","que haces","que cuentas"],w:3,
   r:()=>pick(["Con la batería al 100% y sin lag, como me gusta 😄 ¿Y tú? ¿Qué quieres mejorar hoy en tu teléfono?","Súper, gracias por preguntar. Yo vivo dentro de tu teléfono y no gasto ni un dato. ¿En qué te echo la mano?"])},
  {id:"gracias",k:["gracias","grax","te pasaste","genial","excelente","buenisimo","chido","perfecto","gracias"],w:3,short:true,
   r:()=>pick(["¡Para eso estoy! Si algo más se pone raro, aquí ando.","De nada 🙌 Si ARGENTUM te ayudó, pásale el APK original a tus cuates.","Con gusto. Cualquier otra duda me dices."])},
  {id:"quien",k:["quien eres","que eres","eres una ia","eres un bot","eres real","como te llamas","tu nombre","quien te hizo","quien te creo","quien te programo"],w:4,
-  r:()=>"Soy AR-IA, el asistente de ARGENTUM. Corro 100% dentro de tu teléfono: sin nube, sin cuentas y sin espiarte. Me hicieron PatoModzX y Team ModzX. Sé de rendimiento, batería, apps, almacenamiento y juegos como Free Fire, CODM o PUBG, y platico de lo que se pueda."},
+  r:()=>"Soy Hugo, el asistente de ARGENTUM. Corro 100% dentro de tu teléfono: sin nube, sin cuentas y sin espiarte. Me hicieron PatoModzX y Team ModzX. Sé de rendimiento, batería, apps, almacenamiento y juegos como Free Fire, CODM o PUBG, y platico de lo que se pueda."},
  {id:"chiste",k:["chiste","cuentame algo","hazme reir","algo gracioso","dime un chiste","broma"],w:4,
   r:()=>pick(["¿Por qué el teléfono fue al psicólogo? Porque tenía demasiadas pestañas abiertas… y ninguna soltaba. 😅","Mi consejo de hoy: el único «modo avión» que de verdad funciona para el lag es cerrar WhatsApp Web.","¿Sabes qué le dijo la batería al cargador? «Sin ti me apago… pero con calor me enojo».","Llevo años diciendo «reinicia el teléfono» y sigue siendo el mejor consejo del mundo."])},
  {id:"aburro",k:["aburrido","me aburro","aburrida","recomiendame","que juego","que juego me recomiendas","algo para jugar"],w:3,
@@ -574,22 +614,22 @@ const INTENTS=[
   r:()=>{const d=D(),g=mem.game?` en ${mem.game}`:"";return `Vamos a quitarte ese lag${g}. Plan para tu ${d.name} (${d.ramGb} GB · ${d.hz} Hz):\n1. Conecta el motor (barra de abajo) y toca «Optimizar ahora».\n2. En Juegos, mantén pulsado el juego y baja la resolución a 80% o 70%.\n3. Si el FPS sube y baja, fíjalo en ${d.hz>=90?"60 o 90":"60"}.\n4. Toca «Matar procesos» antes de jugar.\n5. WiFi 5 GHz mejor que datos.\n6. Si el teléfono se calienta, el SoC se frena solo: quita la funda y baja el brillo.\n¿En qué juego te pasa? Así afino los números.`}},
  {id:"sens",k:["sensibilidad","sens","sensi","mira","apuntar","punto rojo","dpi","config","configuracion"],w:3,
   r:(q)=>{const st=/agres|rush|ofens/.test(q)?1:/preci/.test(q)?2:/franco|awm|sniper/.test(q)?3:0,v=S.sens[st],n=["equilibrada","rush","precisa","francotirador"][st];
-   return `Sensibilidad ${n} para tu ${D().name} (tier ${D().tier}):\n\n`+S.sensLabels.map((l,i)=>`• ${l}: ${v[i]}`).join("\n")+`\n\nFree Fire → Ajustes → Sensibilidad. Pruébala en Entrenamiento y sube o baja de 5 en 5. También me puedes pedir «agresiva», «precisa» o «francotirador».`}},
+   return `Sensibilidad ${n} para tu ${D().name} (tier ${D().tier}):\n\n`+S.sensLabels.map((l,i)=>`• ${l}: ${v[i]}`).join("\n")+`\n\nFree Fire › Ajustes › Sensibilidad. Pruébala en Entrenamiento y sube o baja de 5 en 5. También me puedes pedir «agresiva», «precisa» o «francotirador».`}},
  {id:"disparo",k:["boton de disparo","disparo","tamano del boton","fire button","botones"],w:3,
   r:()=>`Para tu ${D().name} el botón de disparo ideal ronda ${S.sens[0][6]}. Gama baja 44-46, media 36-40, alta 30-34. Usa tamaño fijo, no adaptativo, y deja el pulgar siempre cerca.`},
  {id:"bateria",k:["bateria","batería","dura poco","se descarga","se acaba","carga","cargador","consumo","gasta"],w:3,
   r:()=>`Para estirar la batería:\n• Brillo al 50-60%: el panel es lo que más gasta.\n• Perfil «Ahorro» de ARGENTUM (radios en silencio, sin sondeos).\n• Cierra apps de red en segundo plano.\n• El modo ahorro de día sí; mientras juegas no (recorta la CPU).\n• Si la batería se hincha o se calienta sin usarla, llévala a servicio.\n¿La batería baja rápido siempre o solo jugando?`},
  {id:"calor",k:["calienta","caliente","temperatura","sobrecalienta","hierve","quema","calor"],w:3,
-  r:()=>"El calor es el enemigo número uno del FPS: a más de 42 °C el chip se frena solo.\n• Quita la funda al jugar.\n• Brillo al 50-60% y no cargues mientras juegas.\n• Prefiere el perfil Rendimiento al Extremo en sesiones largas.\n• Baja la resolución del juego a 80%.\n• Si calienta en reposo, mira Ajustes → Batería: algo está consumiendo CPU escondido."},
+  r:()=>"El calor es el enemigo número uno del FPS: a más de 42 °C el chip se frena solo.\n• Quita la funda al jugar.\n• Brillo al 50-60% y no cargues mientras juegas.\n• Prefiere el perfil Rendimiento al Extremo en sesiones largas.\n• Baja la resolución del juego a 80%.\n• Si calienta en reposo, mira Ajustes › Batería: algo está consumiendo CPU escondido."},
  {id:"whatsapp",k:["whatsapp","wasap","wa pesa","mensajes","telegram","chats"],w:3,
-  r:()=>"WhatsApp suele ser lo que más pesa. Ajustes → Apps → WhatsApp → Almacenamiento → Borrar CACHÉ (nunca «Borrar datos» sin copia). Dentro de WhatsApp: Almacenamiento y datos → Administrar almacenamiento, ordena por tamaño y borra los videos reenviados."},
+  r:()=>"WhatsApp suele ser lo que más pesa. Ajustes › Apps › WhatsApp › Almacenamiento › Borrar CACHÉ (nunca «Borrar datos» sin copia). Dentro de WhatsApp: Almacenamiento y datos › Administrar almacenamiento, ordena por tamaño y borra los videos reenviados."},
  {id:"cierra",k:["se cierra","cierran","crash","detenido","se sale","falla la app","se reinicia","se apaga solo","no abre"],w:3,
   r:()=>"Apps que se cierran solas:\n1. Borra la caché de esa app.\n2. Libera RAM: «Matar procesos» en Inicio.\n3. Actualiza la app y reinicia el teléfono (sí, funciona).\n4. Si empezó tras una actualización: borra la caché de «Android System WebView».\nSi es un juego y solo pasa tras un rato, es calor o RAM: baja resolución y cierra lo demás."},
  {id:"espacio",k:["almacenamiento","espacio","memoria llena","llena","no cabe","galeria","fotos pesan"],w:3,
-  r:()=>"Para liberar espacio:\n• Ajustes → Almacenamiento → Archivos, ordena por tamaño.\n• WhatsApp suele ser el 80% (mira mi consejo de WhatsApp).\n• En Inicio toca «Liberar caché».\n• Videos 4K viejos, descargas y APKs ya instalados.\n• Pasa fotos y videos a la nube o a una SD, no apps."},
- {id:"shizuku",k:["shizuku"],w:5,r:()=>"Shizuku es la forma más cómoda:\n1. Instálalo (Play Store).\n2. Ábrelo y toca «Iniciar» (por depuración inalámbrica o root).\n3. En ARGENTUM, barra «Conectar» → «Autorizar ARGENTUM».\nDespués los ajustes se aplican de verdad, sin PC."},
+  r:()=>"Para liberar espacio:\n• Ajustes › Almacenamiento › Archivos, ordena por tamaño.\n• WhatsApp suele ser el 80% (mira mi consejo de WhatsApp).\n• En Inicio toca «Liberar caché».\n• Videos 4K viejos, descargas y APKs ya instalados.\n• Pasa fotos y videos a la nube o a una SD, no apps."},
+ {id:"shizuku",k:["shizuku"],w:5,r:()=>"Shizuku es la forma más cómoda:\n1. Instálalo (Play Store).\n2. Ábrelo y toca «Iniciar» (por depuración inalámbrica o root).\n3. En ARGENTUM, barra «Conectar» › «Autorizar ARGENTUM».\nDespués los ajustes se aplican de verdad, sin PC."},
  {id:"adb",k:["depuracion inalambrica","depuracion","adb","emparejar","emparejamiento","pairing","codigo de vinculacion","conectar motor","como conecto","no se aplica","no se aplican","no funciona","no activa","no cambia","no hace nada"],w:4,
-  r:()=>"Si los ajustes no se aplican es que falta el motor. Sin PC:\n1. WiFi conectado.\n2. Ajustes → Acerca del teléfono → toca 7 veces «Número de compilación».\n3. Opciones de desarrollador → activa «Depuración inalámbrica».\n4. Aquí: barra «Conectar» → «Iniciar emparejamiento».\n5. En Depuración inalámbrica toca «Emparejar con código».\n6. Baja las notificaciones, toca «Introducir código» y escribe los 6 dígitos.\nSolo se hace una vez. ¿Quieres que te abra la guía?"},
+  r:()=>"Si los ajustes no se aplican es que falta el motor. Sin PC:\n1. WiFi conectado.\n2. Ajustes › Acerca del teléfono › toca 7 veces «Número de compilación».\n3. Opciones de desarrollador › activa «Depuración inalámbrica».\n4. Aquí: barra «Conectar» › «Iniciar emparejamiento».\n5. En Depuración inalámbrica toca «Emparejar con código».\n6. Baja las notificaciones, toca «Introducir código» y escribe los 6 dígitos.\nSolo se hace una vez. ¿Quieres que te abra la guía?"},
  {id:"root",k:["root","rootear","magisk","superusuario"],w:4,r:()=>"Con root ARGENTUM lo detecta solo. Sin root usa Shizuku o depuración inalámbrica: para estos ajustes son equivalentes. No necesitas rootear."},
  {id:"codm",k:["codm","call of duty","cod mobile"],w:4,r:()=>"CODM: multijugador a 60 FPS estables vale más que 90 inestables. En BR competitivo, calidad Baja y FPS Alto. Sube la sensibilidad 1 punto por semana. Con ARGENTUM: perfil Rendimiento y resolución 80% desde Juegos."},
  {id:"pubg",k:["pubg"],w:4,r:()=>"PUBG Mobile: gráficos Suave + FPS Extremo es el punto competitivo. Anti-aliasing apagado en gama baja y media. Si se cierra solo, es calor o RAM: baja la resolución y mata procesos antes de entrar."},
@@ -599,7 +639,7 @@ const INTENTS=[
  {id:"bluetooth",k:["bluetooth","audifonos","bocina","parlante"],w:3,r:()=>"Bluetooth: borra el emparejamiento y vuelve a emparejar (arregla el 90%). Si el audio se corta, suele ser interferencia de 2.4 GHz o batería baja del accesorio."},
  {id:"camara",k:["camara","foto","fotos","video","grabar"],w:3,r:()=>"Cámara: toca para enfocar y baja un punto la exposición. De noche usa modo Noche y no el flash. Para video estable, 1080p a 60 con estabilización."},
  {id:"actualiza",k:["actualizar","actualizacion","update","nueva version","android 14","android 15"],w:3,r:()=>"Actualizar Android: con más del 50% de batería y WiFi, y con copia de tus fotos antes. Si después fallan apps, borra la caché del WebView y reinicia."},
- {id:"priv",k:["privacidad","permisos","rastrean","espiar","seguridad","virus"],w:3,r:()=>"ARGENTUM no tiene cuentas, anuncios ni analítica. Usa INTERNET solo para hablar con el ADB de tu propio teléfono (127.0.0.1). Para revisar permisos de otras apps: Ajustes → Privacidad → Gestor de permisos."},
+ {id:"priv",k:["privacidad","permisos","rastrean","espiar","seguridad","virus"],w:3,r:()=>"ARGENTUM no tiene cuentas, anuncios ni analítica. Usa INTERNET solo para hablar con el ADB de tu propio teléfono (127.0.0.1). Para revisar permisos de otras apps: Ajustes › Privacidad › Gestor de permisos."},
  {id:"contacto",k:["contacto","creador","soporte","patomodz","dacena","whatsapp del creador","hablar con alguien","humano"],w:4,r:()=>"Equipo ARGENTUM:\n• PatoModzX (creador): +52 1 33 2609 6546\n• DacenaModzX (admin): +52 744 358 1230\nLos botones de WhatsApp están en Perfil. Si reportas algo, adjunta el Registro."},
  {id:"adios",k:["adios","bye","nos vemos","hasta luego","chao","me voy"],w:4,short:true,r:()=>pick(["¡Nos vemos! Que no te falte FPS 🏎️","Hasta luego. Cuando quieras aquí estoy.","Chao. ¡Mucha suerte en tus partidas!"])},
 ];
@@ -616,7 +656,7 @@ function answer(raw){
  // sin coincidencia: conversación abierta
  mem.turns++;
  if(toks.length<=2)return pick(["Cuéntame un poco más 🙂 ¿Es de lag, batería, calor, almacenamiento o de un juego?","No te cacho del todo. ¿Me das más detalle? Por ejemplo: «mi cel se traba en Free Fire»."]);
- if(/\?$/.test(raw.trim()))return pick([`Buena pregunta${S.user?", "+S.user:""}. No tengo una respuesta exacta, pero te oriento si me dices si es de rendimiento, batería, apps o juegos. También puedes mandarle el caso a PatoModzX por WhatsApp (Perfil → Contacto).`,"Eso se sale un poco de mi terreno. Si lo conectas con el teléfono o un juego, ahí sí te saco de dudas. ¿Qué te gustaría mejorar?"]);
+ if(/\?$/.test(raw.trim()))return pick([`Buena pregunta${S.user?", "+S.user:""}. No tengo una respuesta exacta, pero te oriento si me dices si es de rendimiento, batería, apps o juegos. También puedes mandarle el caso a PatoModzX por WhatsApp (Perfil › Contacto).`,"Eso se sale un poco de mi terreno. Si lo conectas con el teléfono o un juego, ahí sí te saco de dudas. ¿Qué te gustaría mejorar?"]);
  return pick(["Te leo. Para ayudarte mejor, ¿es algo de rendimiento, batería, calor, almacenamiento o de un juego?","Va. Cuéntame qué síntoma notas (se traba, se calienta, se acaba la batería…) y vemos qué hacer.","Anotado. ¿Quieres que revisemos lag, batería o la sensibilidad de tu juego?"]);
 }
 const SUG=["Mi cel se traba","Sensibilidad para mi equipo","Ahorrar batería","Se calienta mucho","WhatsApp pesa mucho","¿Cómo conecto Shizuku?","Depuración inalámbrica","Cuéntame un chiste"];
@@ -627,7 +667,7 @@ function openChat(){
  const h=$("#aiHint");if(h)h.remove();call("seen","hint");
  if(!chatBooted){chatBooted=true;
   $("#sug").innerHTML=SUG.map(s=>`<button data-act="ask" data-q="${esc(s)}">${esc(s)}</button>`).join("");
-  setTimeout(()=>bubble(`¡Hola${S.user?", "+S.user:""}! Soy AR-IA 👋 Leí tu ${S.dev.name} (${S.dev.ramGb} GB · ${S.dev.hz} Hz). Pregúntame lo que quieras: lag, batería, calor, apps, juegos… o platicamos.`,false),150)}
+  setTimeout(()=>bubble(`¡Hola${S.user?", "+S.user:""}! Soy Hugo 👋 Leí tu ${S.dev.name} (${S.dev.ramGb} GB · ${S.dev.hz} Hz). Pregúntame lo que quieras: lag, batería, calor, apps, juegos… o platicamos.`,false),150)}
  setTimeout(()=>$("#chatIn").focus(),350);
 }
 function closeChat(){$("#chat").classList.remove("on");$("#veil").classList.remove("on");$("#veil").dataset.act="close";$("#chatIn").blur()}
@@ -678,6 +718,21 @@ document.addEventListener("click",e=>{
  }
 });
 $("#chatForm").addEventListener("submit",e=>{e.preventDefault();const i=$("#chatIn");const q=i.value;i.value="";ask(q)});
+
+/* ── Hugo: modo juego con una frase ── */
+const _ans=answer;
+answer=function(raw){
+  const q=norm(raw);
+  if(/(modo hugo|preparame|prepara(me)? (el )?(juego|partida)|voy a jugar|pon(me)? (los )?mejores ajustes)/.test(q)){
+    const p=S.dev.ramGb>=8?"Extremo":S.dev.ramGb>=4?"Rendimiento":"Equilibrado";
+    call("applyProfile",p);call("optimize");
+    const gs=S.perms&&S.perms.overlay;if(gs)call("toggle","gs",true);
+    return "Listo 🎮 Pedí el perfil "+p+" (según tus "+S.dev.ramGb+" GB de RAM) y una optimización."+
+      (gs?" También encendí el Game Space.":" Activa la ventana flotante para usar el Game Space.");
+  }
+  return _ans(raw);
+};
+SUG.unshift("Voy a jugar");
 window.__native=function(ev,p){
  if(ev==="state"){clearTimeout(window.__rt);window.__rt=setTimeout(()=>{load();render();if(sheetKey==="connect")sConnect()},60)}
  else if(ev==="toast")toast(p);
@@ -687,7 +742,7 @@ window.__native=function(ev,p){
 /* arranque */
 $("#aiIco").innerHTML=ico("bot");$("#chatFace").innerHTML=ico("bot");$("#xIco").innerHTML=ico("close");$("#sendIco").innerHTML=ico("send");
 load();renderTabs();render();
-if(S&&!S.hintSeen){const h=document.createElement("div");h.id="aiHint";h.className="ai-hint";h.textContent="¿Dudas? Pregúntale a AR-IA 👋";document.body.appendChild(h);setTimeout(()=>h.remove(),6000)}
+if(S&&!S.hintSeen){const h=document.createElement("div");h.id="aiHint";h.className="ai-hint";h.textContent="¿Dudas? Pregúntale a Hugo 👋";document.body.appendChild(h);setTimeout(()=>h.remove(),6000)}
 call("ready");
 if(S&&S.firstRun)setTimeout(()=>{load();sConnect()},1100);
 </script>
@@ -846,7 +901,7 @@ function pPerfil(){const u=S.user,L=lvl();
 function sTech(){const t=J("tech")||[];openSheet("tech","Ficha técnica","Lo que dice tu teléfono de sí mismo",t.map(([k,v])=>`<div class="krow"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join(""),`<button class="btn t" data-act="close">Cerrar</button>`)}
 function sProt(){const a=J("protList")||[];openSheet("prot","Apps protegidas","Estas apps NO se cierran al limpiar procesos",a.map(x=>`<div class="lrow"><div class="gico" style="margin:0;width:42px;height:42px;border-radius:13px;font-size:16px;${x.icon?`background-image:url(data:image/png;base64,${x.icon})`:""}">${x.icon?"":esc(x.name[0])}</div><b class="grow" style="font-weight:600">${esc(x.name)}</b><button class="tg ${x.on?"on":""}" role="switch" data-act="protTog" data-pkg="${esc(x.pkg)}"></button></div>`).join("")||'<div class="muted">No encontré apps.</div>',`<button class="btn t" data-act="close">Listo</button>`)}
 function sNovs(){const L=[["🎮","Game Space nuevo","Pestaña lateral que se despliega con monitor en vivo, modos, captura, cronómetro, brillo y volumen."],["🎯","Mira (crosshair)","6 estilos, color, tamaño, grosor, hueco, opacidad y posición. Por juego o global."],["🖐️","Sensibilidad X / Y","Laboratorio por juego con zona de prueba y valores para copiar."],
- ["🤖","AR-IA con acciones","Dile «optimiza», «abre Free Fire», «activa la mira»… y lo hace."],["📱","Mi teléfono","Brillo, volumen, pantalla, letra, DPI, tema, rotación, vibración y DNS."],["📈","Monitor en vivo","Batería, temperatura, RAM y almacenamiento."],["⏱️","Prueba de rendimiento","Mide antes y después de optimizar."],["🌊","Prueba de fluidez","FPS reales y tirones de tu pantalla."],
+ ["🤖","Hugo con acciones","Dile «optimiza», «abre Free Fire», «activa la mira»… y lo hace."],["📱","Mi teléfono","Brillo, volumen, pantalla, letra, DPI, tema, rotación, vibración y DNS."],["📈","Monitor en vivo","Batería, temperatura, RAM y almacenamiento."],["⏱️","Prueba de rendimiento","Mide antes y después de optimizar."],["🌊","Prueba de fluidez","FPS reales y tirones de tu pantalla."],
  ["👆","Prueba táctil","Multitoque y velocidad de muestreo."],["📋","Ficha técnica","Todos los datos del equipo."],["🛡️","Apps protegidas","Las que eliges no se cierran al limpiar."],["🏆","Nivel, XP y logros","Sube de nivel usando la app."],["🎚️","Perfil por juego","Extremo para un juego, Equilibrado para otro."],["📸","Captura rápida","Desde el panel de juego."],["🌐","DNS rápido","Menos ping en juegos online."],
  ["⚡","Atajos y mosaicos","Mantén pulsado el icono, o añade mosaicos en la barra de ajustes rápidos."],["⚫","Negro puro (OLED)","Ahorra batería en pantallas AMOLED."],["🔠","Texto grande","Más legible."],["🧘","Reducir animaciones","Más batería, menos movimiento."],["📳","Vibración en la app","Toque suave, se puede apagar."],["🔔","Recordatorio de descanso","Te avisa a los 45 minutos jugando."],["⏲️","Cronómetro en partida","Para cooldowns y tiempos."],["🔄","Hz del panel al vuelo","Cambia de 60 a 120 Hz en partida."],["🖼️","Resolución al vuelo","Baja píxeles sin salir del juego."],["🌗","Tema del sistema","Claro, oscuro o automático."]];
  openSheet("novs","Novedades 2.2","24 mejoras nuevas",L.map(([i,t,d])=>`<div class="nv"><i>${i}</i><div><b>${t}</b>${d}</div></div>`).join(""),`<button class="btn f" data-act="close">¡A probar!</button>`);call("seen22")}
@@ -868,7 +923,7 @@ function tTouch(){const t=openTool(`<canvas id="tc"></canvas><div class="tl"><b>
  window.__ft=setInterval(()=>{const n=performance.now(),s=(n-lastT)/1000;$("#t3")&&($("#t3").textContent=Math.round(ev/s));$("#t4")&&($("#t4").textContent=Math.round(fr/s));ev=0;fr=0;lastT=n},1000);
  const loop=()=>{if(!$("#tc"))return;fr++;draw();requestAnimationFrame(loop)};loop()}
 
-/* ─────────── AR-IA con acciones ─────────── */
+/* ─────────── Hugo con acciones ─────────── */
 const _answer=answer;
 function tryAction(raw){const q=norm(raw),on=/(activa|enciende|prende|pon|muestra)/.test(q),off=/(apaga|quita|desactiva|oculta)/.test(q);
  if(/(optimiza|optimizar|acelera|mejora mi (cel|telefono|equipo|movil))/.test(q)){setTimeout(()=>{closeChat();scan(()=>call("optimize"))},650);return"¡Va! Cierro el chat y optimizo tu "+S.dev.name+" ✨"}
@@ -1036,7 +1091,7 @@ sNovs=function(){const L=[["🖐️","Multiplicador táctil ×0.1 a ×100","Moto
  ["🤖","Modo automático","Detecta el juego que abres y aplica (y al salir revierte) perfil, multiplicador, color y mira."],["🎮","Ajustes propios por juego","Multiplicador y color de pantalla distintos para cada juego."],["🎨","Color de pantalla","Saturación de 0 a 200% para resaltar enemigos."],["🔊","Sonido para jugar","Ecualizador de pasos y disparos y volumen extra."],
  ["📶","Ping en vivo","En el Game Space y en el contador de FPS."],["👆","Hz de la pantalla táctil","Mide el muestreo real de tu pantalla."],["👻","Toques fantasma","Detecta si tu pantalla se toca sola."],["⚡","Panel de juego ampliado","Táctil, multiplicador, color y sonido a un toque, sin salir del juego."],
  ["🧭","Juegos en secciones","Juegos · Táctil · Pantalla · Mira."],["🛡️","Seguridad del motor","Se suelta solo si la app se cierra o falla."]];
- openSheet("novs","Novedades 2.3","Lo nuevo de esta versión",L.map(([i,t,d])=>`<div class="nv"><i>${i}</i><div><b>${t}</b>${d}</div></div>`).join("")+`<div class="muted" style="margin-top:10px">Las anteriores (Game Space, mira, X/Y, Mi teléfono, AR-IA con acciones…) siguen ahí.</div>`,`<button class="btn f" data-act="close">¡A probar!</button>`);call("seen23")};
+ openSheet("novs","Novedades 1.1","Lo nuevo de esta versión",L.map(([i,t,d])=>`<div class="nv"><i>${i}</i><div><b>${t}</b>${d}</div></div>`).join("")+`<div class="muted" style="margin-top:10px">Las anteriores (Game Space, mira, X/Y, Mi teléfono, Hugo con acciones…) siguen ahí.</div>`,`<button class="btn f" data-act="close">¡A probar!</button>`);call("seen23")};
 const _nov=setInterval(()=>{},1e9);clearInterval(_nov);
 if(S&&!S.firstRun&&!S.seen23&&S.seen22!==undefined)setTimeout(()=>{if(!sheetKey)sNovs()},1800);
 if(!S.touch)S.touch={cfg:{mx:3,my:3,link:true,zone:"right",zx0:.5,zx1:1,zy0:0,zy1:1,auto:true},running:false,available:true,global:false,status:""};
@@ -1044,5 +1099,22 @@ if(!S.auto)S.auto={on:false,usage:false,gs:false,game:""};if(S.sat==null)S.sat=1
 render();
 
 </script>
-</body>
+<script>
+(()=>{const U="https://argentum-panel.skinpato.workers.dev/status";
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function box(id,title,text,btn,fn){document.getElementById(id)?.remove();const d=document.createElement("div");d.id=id;
+d.style.cssText="position:fixed;inset:0;z-index:9000;display:grid;place-content:center;justify-items:center;gap:14px;padding:28px;text-align:center;background:#101014f7;color:#fff;font:15px/1.5 sans-serif;white-space:pre-line";
+const h=document.createElement("h2"),p=document.createElement("p"),b=document.createElement("button");h.textContent=title;p.textContent=text;b.textContent=btn;
+b.style.cssText="padding:12px 28px;border:0;border-radius:14px;background:#7b2fff;color:#fff;font:inherit";b.onclick=()=>fn(d);d.append(h,p,b);document.body.append(d)}
+function apply(s){document.getElementById("adLock")?.remove();
+if(s.modo==="pausa"||s.modo==="mantenimiento")return box("adLock",s.modo==="pausa"?"ARGENTUM en pausa":"En mantenimiento",s.mensaje||"Vuelve más tarde.","Reintentar",()=>check(true));
+if(s.aviso&&get("adSeen")!==s.aviso)box("adMsg","Aviso",s.aviso,"Entendido",d=>{set("adSeen",s.aviso);d.remove()})}
+async function check(force){if(!force&&Date.now()-(+get("adAt")||0)<9e5)return;
+try{const r=await fetch(U,{signal:AbortSignal.timeout(5000)});if(!r.ok)return;const s=await r.json();set("adAt",Date.now());set("adState",JSON.stringify(s));apply(s)}catch(e){}}
+if(get("adNews")!=="1.1")box("adNews","Novedades 1.1 Beta","• Hugo, tu asistente\n• Nuevo panel flotante\n• Motor de sensibilidad\n• Animación de entrada\n• Avisos desde la app","Continuar",d=>{set("adNews","1.1");d.remove()});
+const APP="1.1";const base=apply;apply=s=>{base(s);if(s.url&&/^https:\/\//.test(s.url)&&s.version&&s.version!==APP&&!document.getElementById("adLock")&&(s.obligatoria||get("adUp")!==s.version))
+box("adUp","Nueva versión "+s.version,s.obligatoria?"Actualiza para seguir usando ARGENTUM.":"Ya puedes descargarla.","Descargar",d=>{if(!s.obligatoria){set("adUp",s.version);d.remove()}location.href=s.url})};
+try{apply(JSON.parse(get("adState")||"{}"))}catch(e){}
+check(true);document.addEventListener("visibilitychange",()=>document.hidden||check())})();
+</script></body>
 </html>

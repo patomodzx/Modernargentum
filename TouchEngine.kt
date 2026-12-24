@@ -29,6 +29,11 @@ object TouchEngine {
     @Suppress("DEPRECATION")
     private fun rotation(ctx: Context): Int = try { (ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation } catch (_: Exception) { 0 }
 
+    private var lastMx: Double? = null
+    private var lastMy: Double? = null
+    private var lastOn = true
+    private var lastRot = -1
+
     /** Texto del archivo de configuración. `over` = multiplicadores propios de un juego (o null). */
     fun confText(ctx: Context, base: JSONObject, mx: Double?, my: Double?, enabled: Boolean = true): String {
         val zone = base.optString("zone", "right")
@@ -38,9 +43,12 @@ object TouchEngine {
             "custom" -> listOf(base.optDouble("zx0", 0.5), base.optDouble("zx1", 1.0), base.optDouble("zy0", 0.0), base.optDouble("zy1", 1.0))
             else -> listOf(0.5, 1.0, 0.0, 1.0)
         }
-        val x = (mx ?: base.optDouble("mx", 3.0)).coerceIn(0.05, 100.0)
-        val y = (my ?: if (base.optBoolean("link", true)) x else base.optDouble("my", 3.0)).coerceIn(0.05, 100.0)
-        return "enabled=${if (enabled) 1 else 0}\nmx=$x\nmy=$y\nrot=${rotation(ctx)}\nzx0=$a\nzx1=$b\nzy0=$c\nzy1=$d\n"
+        val x = (mx ?: base.optDouble("mx", 3.0)).coerceIn(0.5, 8.0)
+        val y = (my ?: if (base.optBoolean("link", true)) x else base.optDouble("my", 3.0)).coerceIn(0.5, 8.0)
+        lastMx = mx; lastMy = my; lastOn = enabled
+        val rot = rotation(ctx); lastRot = rot
+        val on = enabled && (rot == 1 || rot == 3)   // solo en horizontal: fuera del juego no toca nada
+        return "enabled=${if (on) 1 else 0}\nmx=$x\nmy=$y\nrot=$rot\nzx0=$a\nzx1=$b\nzy0=$c\nzy1=$d\n"
     }
 
     private fun write(ctx: Context, text: String): Cmd = Engine.exec("printf '${text.replace("\n", "\\n")}' > $CONF && chmod 666 $CONF")
@@ -81,7 +89,14 @@ object TouchEngine {
     private fun beat(ctx: Context) {
         hb?.interrupt()
         hb = Thread {
-            try { while (running) { Engine.exec("touch $HB"); Thread.sleep(4000) } } catch (_: InterruptedException) { }
+            try {
+                var n = 0
+                while (running) {
+                    if (n++ % 4 == 0) Engine.exec("touch $HB")
+                    if (rotation(ctx) != lastRot) write(ctx, confText(ctx, config(ctx), lastMx, lastMy, lastOn))
+                    Thread.sleep(700)
+                }
+            } catch (_: InterruptedException) { }
         }.also { it.isDaemon = true; it.start() }
     }
 

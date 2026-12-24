@@ -69,7 +69,10 @@ class MainActivity : Activity() {
                 mediaPlaybackRequiresUserGesture = true
             }
             webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean = true
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                    if (url != null && url.startsWith("https://")) try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { }
+                    return true
+                }
             }
             addJavascriptInterface(Bridge(), "Argentum")
         }

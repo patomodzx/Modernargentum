@@ -14,7 +14,7 @@ android {
         minSdk = 23          // Android 6.0 en adelante (requisito de Shizuku)
         targetSdk = 34
         versionCode = 1007
-        versionName = "2.4"
+        versionName = "1.1"
         // Solo las ABIs reales de teléfonos: APK más pequeño
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }

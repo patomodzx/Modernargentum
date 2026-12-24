@@ -31,6 +31,8 @@ import java.io.ByteArrayOutputStream
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
+    private var tts: android.speech.tts.TextToSpeech? = null
+    private var ttsReady = false
     private lateinit var dev: Dev
     private val prefs by lazy { getSharedPreferences("argentum_state", MODE_PRIVATE) }
     private val logs = ArrayList<String>()
@@ -75,6 +77,7 @@ class MainActivity : Activity() {
                 }
             }
             addJavascriptInterface(Bridge(), "Argentum")
+            tts = android.speech.tts.TextToSpeech(this@MainActivity) { st -> ttsReady = st == android.speech.tts.TextToSpeech.SUCCESS }
         }
         setContentView(web)
         web.loadUrl("file:///android_asset/app/index.html")
@@ -97,6 +100,7 @@ class MainActivity : Activity() {
     override fun onResume() { super.onResume(); push("state") }
 
     override fun onDestroy() {
+        tts?.shutdown(); tts = null
         PairFlow.onStatus = null
         Engine.listener = null
         super.onDestroy()
@@ -454,6 +458,14 @@ class MainActivity : Activity() {
                 AutoService.start(this@MainActivity)
             } else AutoService.stop(this@MainActivity)
             web.postDelayed({ push("state") }, 600)
+        }
+        @JavascriptInterface fun speak(text: String, rate: Float, pitch: Float) {
+            if (!ttsReady) return
+            tts?.setLanguage(java.util.Locale.getDefault()); tts?.setSpeechRate(rate); tts?.setPitch(pitch)
+            tts?.speak(text.take(600), android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "hugo")
+        }
+        @JavascriptInterface fun shell(cmd: String) {
+            Engine.io.execute { val r = Engine.exec(cmd, 20000); js("window.hgOut(${JSONObject.quote(r.out.take(6000))},${r.ok})") }
         }
         @JavascriptInterface fun autoGs(on: Boolean) { prefs.edit().putBoolean("auto_gs", on).apply(); push("state") }
         @JavascriptInterface fun usageSettings() { runOnUiThread { try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } catch (_: Exception) { toast("Ajustes → Apps → Acceso especial → Acceso de uso") } } }

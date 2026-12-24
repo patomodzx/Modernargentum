@@ -117,6 +117,13 @@ class GameSpaceService : Service() {
         }
     }
 
+    private fun localize(v: View) {
+        val lang = java.util.Locale.getDefault().language
+        if (lang == "es") return
+        if (v is TextView) WORDS[v.text.toString()]?.let { v.text = if (lang == "pt") it.second else it.first }
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) localize(v.getChildAt(i))
+    }
+
     private fun hugo() {
         val bat = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val temp = (bat?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10
@@ -156,7 +163,7 @@ class GameSpaceService : Service() {
 
     // ── panel ──────────────────────────────────────────────────────
     private fun chipStat(label: String): Pair<LinearLayout, TextView> {
-        val box = vbox().apply { background = cut(8, soft(90)); setPadding(dp(8), dp(7), dp(8), dp(7)); gravity = Gravity.CENTER_HORIZONTAL }
+        val box = vbox().apply { background = HexDrawable(dp(1).toFloat()); setPadding(dp(8), dp(7), dp(8), dp(7)); gravity = Gravity.CENTER_HORIZONTAL }
         val v = text("--", 15f, Pal.text, 2)
         box.addView(v); box.addView(text(label, 10f, Pal.text3))
         return box to v
@@ -204,14 +211,23 @@ class GameSpaceService : Service() {
 
     private fun buildPanel(): View {
         perfSeg.clear(); tileLabels.clear(); tileBoxes.clear()
-        val root = vbox().apply { background = cut(26, NEON, Color.argb(250, 46, 8, 16), Color.argb(250, 8, 8, 12)); setPadding(dp(16), dp(14), dp(16), dp(14)) }
+        val root = vbox().apply { background = MagicDrawable(dp(1).toFloat()); setPadding(dp(16), dp(14), dp(16), dp(14)) }
 
         // cabecera
         val head = hbox().apply { layoutParams = lp(b = dp(10)) }
         head.addView(icon(R.drawable.ic_bolt, 20, NEON).apply { layoutParams = lp(dp(20), dp(20), r = dp(8)) })
-        val ht = vbox(); ht.addView(text("ARGENTUM // GAME CORE", 14f, Pal.text, 2))
+        val ht = vbox(); ht.addView(text("⟨ TURBO CORE ⟩", 14f, Pal.text, 2))
         tTime = text("Jugando 00:00", 11f, Pal.text3); ht.addView(tTime)
         head.addView(ht, lp(0, WRAP, 1f))
+        head.addView(text("⇄", 17f, Pal.text, 2).apply {
+            gravity = Gravity.CENTER; background = rippled(Pal.surface2, 18f); layoutParams = lp(dp(36), dp(36), r = dp(8)); isClickable = true
+            setOnClickListener {
+                prefs.edit().putInt("gs_side", if (right) 0 else 1).apply()
+                val g = if (right) Gravity.END else Gravity.START
+                pp.gravity = Gravity.CENTER_VERTICAL or g; hp.gravity = Gravity.TOP or g
+                try { panel?.let { wm.updateViewLayout(it, pp) }; handle?.let { wm.updateViewLayout(it, hp) } } catch (_: Exception) { }
+            }
+        })
         head.addView(FrameLayout(this).apply {
             background = rippled(Pal.surface2, 18f); layoutParams = lp(dp(36), dp(36)); isClickable = true
             setOnClickListener { closePanel() }
@@ -226,7 +242,7 @@ class GameSpaceService : Service() {
         listOf(a, b, pg, c, d).forEachIndexed { i, p -> stats.addView(p.first, lp(0, WRAP, 1f, r = if (i < 4) dp(5) else 0)) }
         root.addView(stats)
 
-        root.addView(text("⚡ HUGO: AJUSTAR AHORA", 13f, Color.WHITE, 2).apply {
+        root.addView(text("⚡ HUGO: OPTIMIZAR PARTIDA\nLimpia RAM y elige perfil según el calor", 12f, Color.WHITE, 2).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(11), 0, dp(11)); isClickable = true
             background = cut(12, NEON, Color.argb(255, 190, 16, 44), Color.argb(255, 90, 6, 22))
             layoutParams = lp(b = dp(10)); setOnClickListener { hugo() }
@@ -285,7 +301,7 @@ class GameSpaceService : Service() {
         if (open) return
         open = true
         handle?.visibility = View.INVISIBLE
-        val v = buildPanel(); panel = v
+        val v: View = android.widget.ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(buildPanel().also { localize(it) }) }; panel = v
         pp = WindowManager.LayoutParams(dp(330), WindowManager.LayoutParams.WRAP_CONTENT, overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT).apply {
             gravity = Gravity.CENTER_VERTICAL or (if (right) Gravity.END else Gravity.START); x = dp(10)
@@ -492,6 +508,72 @@ class CutDrawable(private val c: Float, private val top: Int, private val bottom
         canvas.drawPath(path, p)
         p.shader = null; p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = w; p.color = line
         canvas.drawPath(path, p)
+    }
+    override fun setAlpha(alpha: Int) { p.alpha = alpha }
+    override fun setColorFilter(cf: android.graphics.ColorFilter?) { p.colorFilter = cf }
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
+private val WORDS = mapOf(
+    "Táctil" to Pair("Touch", "Toque"),
+    "Libera RAM al instante" to Pair("Free RAM instantly", "Libera RAM na hora"),
+    "Liberar caché" to Pair("Clear cache", "Limpar cache"),
+    "Todas las apps" to Pair("All apps", "Todos os apps"),
+    "Limpiar" to Pair("Clean", "Limpar"),
+    "Captura" to Pair("Screenshot", "Captura"),
+    "Mira" to Pair("Crosshair", "Mira"),
+    "No molestar" to Pair("Do not disturb", "Não perturbe"),
+    "Resolución" to Pair("Resolution", "Resolução"),
+    "Cronómetro" to Pair("Stopwatch", "Cronômetro"),
+    "Sonido" to Pair("Sound", "Som"),
+    "Rendimiento" to Pair("Performance", "Desempenho"),
+    "Equilibrio" to Pair("Balanced", "Equilíbrio"),
+    "Extremo" to Pair("Extreme", "Extremo"),
+    "BATERÍA" to Pair("BATTERY", "BATERIA"),
+)
+
+/** Fondo estilo teléfono gamer: rieles rojos, franjas y una luz que recorre el panel. */
+class MagicDrawable(private val u: Float) : android.graphics.drawable.Drawable() {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val next = Runnable { invalidateSelf() }
+    override fun draw(canvas: android.graphics.Canvas) {
+        val w = bounds.width().toFloat(); val h = bounds.height().toFloat(); val c = 28 * u
+        val shape = android.graphics.Path().apply {
+            moveTo(c, 0f); lineTo(w - c, 0f); lineTo(w, c); lineTo(w, h - c); lineTo(w - c, h); lineTo(c, h); lineTo(0f, h - c); lineTo(0f, c); close()
+        }
+        canvas.save(); canvas.clipPath(shape)
+        canvas.drawColor(Color.argb(248, 10, 8, 12))
+        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 7 * u; p.color = Color.argb(22, 255, 42, 69)
+        var x = -h
+        while (x < w) { canvas.drawLine(x, h, x + h, 0f, p); x += 26 * u }
+        val y = (SystemClock.uptimeMillis() % 2400L) / 2400f * h
+        p.style = android.graphics.Paint.Style.FILL; p.color = Color.argb(45, 255, 42, 69)
+        canvas.drawRect(0f, y, w, y + 3 * u, p)
+        p.color = Color.parseColor("#FF2A45")
+        canvas.drawRect(0f, h * 0.2f, 4 * u, h * 0.8f, p); canvas.drawRect(w - 4 * u, h * 0.2f, w, h * 0.8f, p)
+        canvas.drawRect(w * 0.3f, 0f, w * 0.7f, 4 * u, p)
+        canvas.restore()
+        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 2 * u
+        canvas.drawPath(shape, p)
+        unscheduleSelf(next); scheduleSelf(next, SystemClock.uptimeMillis() + 80)
+    }
+    override fun setAlpha(alpha: Int) { p.alpha = alpha }
+    override fun setColorFilter(cf: android.graphics.ColorFilter?) { p.colorFilter = cf }
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
+/** Hexágono para los medidores. */
+class HexDrawable(private val u: Float) : android.graphics.drawable.Drawable() {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    override fun draw(canvas: android.graphics.Canvas) {
+        val w = bounds.width().toFloat(); val h = bounds.height().toFloat(); val c = h * 0.22f
+        val path = android.graphics.Path().apply {
+            moveTo(w / 2, u); lineTo(w - u, c); lineTo(w - u, h - c); lineTo(w / 2, h - u); lineTo(u, h - c); lineTo(u, c); close()
+        }
+        p.style = android.graphics.Paint.Style.FILL; p.color = Color.argb(220, 38, 8, 16); canvas.drawPath(path, p)
+        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 1.5f * u; p.color = Color.parseColor("#FF2A45"); canvas.drawPath(path, p)
     }
     override fun setAlpha(alpha: Int) { p.alpha = alpha }
     override fun setColorFilter(cf: android.graphics.ColorFilter?) { p.colorFilter = cf }

@@ -107,11 +107,21 @@ class GameSpaceService : Service() {
         ColorStateList.valueOf(soft(110)),
         if (on) cut(14, NEON, Color.argb(255, 120, 12, 32), Color.argb(255, 50, 6, 16)) else cut(14, soft(60)), null)
 
+    private var watching = false
+    private val watch = object : Runnable {
+        override fun run() {
+            if (!watching || !running) return
+            val bat = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            if ((bat?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) >= 420) { applyPerf(0); toast("Hugo: mucho calor, bajo a Equilibrio") ; watching = false; return }
+            main.postDelayed(this, 10000)
+        }
+    }
+
     private fun hugo() {
         val bat = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val temp = (bat?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10
         val mode = if (temp >= 42) 0 else if (temp >= 38) 1 else 2
-        applyPerf(mode); cleanRam()
+        applyPerf(mode); cleanRam(); watching = true; main.removeCallbacks(watch); main.postDelayed(watch, 10000)
         toast("Hugo: $temp° → " + listOf("Equilibrio (enfriando)", "Rendimiento", "Extremo")[mode])
     }
 

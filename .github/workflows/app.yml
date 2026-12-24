@@ -1,0 +1,39 @@
+name: App completa
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Acomodar archivos
+        run: |
+          M=app/src/main
+          mkdir -p $M/java/com/argentum/tuner $M/res/drawable $M/res/values $M/res/xml $M/assets/app ~/.android
+          cp *.kt $M/java/com/argentum/tuner/
+          for f in *.xml; do
+            case "$(grep -m1 -oE '<[a-z][a-z-]*' "$f")" in
+              "<manifest") cp "$f" $M/AndroidManifest.xml ;;
+              "<resources") cp "$f" $M/res/values/ ;;
+              "<shortcuts") cp "$f" $M/res/xml/ ;;
+              *) cp "$f" $M/res/drawable/ ;;
+            esac
+          done
+          cp index.html $M/assets/app/
+          cp build.gradle.kts proguard-rules.pro app/
+          cp "build.gradle (1).kts" build.gradle.kts
+          base64 -d android/firma/debug.keystore.txt > ~/.android/debug.keystore
+          BIN=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
+          for p in arm64-v8a:aarch64-linux-android23 armeabi-v7a:armv7a-linux-androideabi23; do
+            abi=${p%%:*}; mkdir -p $M/jniLibs/$abi
+            $BIN/${p##*:}-clang -O2 -fPIE -pie -o $M/jniLibs/$abi/libargtouch.so argtouch.c argtouch_core.c -lm
+          done
+      - run: gradle assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: argentum-apk
+          path: app/build/outputs/apk/release/*.apk

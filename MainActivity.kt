@@ -464,6 +464,10 @@ class MainActivity : Activity() {
             tts?.setLanguage(java.util.Locale.getDefault()); tts?.setSpeechRate(rate); tts?.setPitch(pitch)
             tts?.speak(text.take(600), android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "hugo")
         }
+        @JavascriptInterface fun playTime(pkg: String): String {
+            val p = getSharedPreferences("argentum", MODE_PRIVATE)
+            return JSONObject().put("total", p.getLong("ptime_$pkg", 0L)).put("sessions", p.getInt("psess_$pkg", 0)).toString()
+        }
         @JavascriptInterface fun shell(cmd: String) {
             Engine.io.execute { val r = Engine.exec(cmd, 20000); js("window.hgOut(${JSONObject.quote(r.out.take(6000))},${r.ok})") }
         }

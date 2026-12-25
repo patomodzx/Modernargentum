@@ -42,7 +42,6 @@ jobs:
           fi
           test -s "$project/app/src/main/assets/lab/editor.js"
           test -s "$project/app/src/main/assets/lab/presets.json"
-          test -s "$project/gradle/wrapper/gradle-wrapper.jar"
           echo "PROJECT=$project" >> "$GITHUB_ENV"
       - name: SDK y NDK
         shell: bash
@@ -62,7 +61,7 @@ jobs:
           bash native/build-native.sh
           task=:app:assembleLab
           if [[ "$RELEASE" == true ]]; then task=:app:assembleRelease; fi
-          bash gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process :app:testDebugUnitTest :app:lintDebug "$task"
+          gradle --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process :app:testDebugUnitTest :app:lintDebug "$task"
           if [[ "$RELEASE" != true ]]; then cp app/build/outputs/apk/lab/app-lab.apk "$GITHUB_WORKSPACE/ARGENTUM-1.4.apk"; fi
       - name: Firmar versión de publicación
         if: inputs.release

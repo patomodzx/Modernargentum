@@ -1,0 +1,81 @@
+PROMPT MAESTRO DE INTEGRACIÓN — ARGENTUM (APLICACIÓN DE OPTIMIZACIÓN Y CALIBRACIÓN ANDROID)
+
+REGLA CRÍTICA OBLIGATORIA (ANTI-DUPLICADOS):
+Antes de añadir, modificar o generar cualquier función, módulo, pantalla, botón, slider, servicio o código, audita el proyecto completo (incluyendo actividades, fragments, overlays, adaptadores, JSON/SharedPreferences y scripts). Si ya existe una función equivalente o con el mismo propósito, NO la dupliques ni la crees otra vez: unifícala, extiéndela o mejórala en su lugar. Nunca repitas bloques de lógica ni entradas en el menú.
+
+OBJETIVO:
+Integrar en la aplicación Android de optimización y calibración (ARGENTUM) el conjunto completo de funciones del panel transcrito, las mejoras técnicas/UX y las funciones de expansión viral y control con Shizuku/ADB, manteniendo arquitectura limpia, estabilidad y compatibilidad con Android moderno.
+
+1. MOTOR Y HARDWARE TÁCTIL
+- Motor de calibración táctil (toggle)
+- Controlador de hardware (ajuste / estado)
+- Muestreo con digitalizador de precisión (240 Hz, 360 Hz, 480 Hz, 720 Hz)
+- Filtro suavizador y jitter (sin suavizar / agresivo, calmante, equilibrado, liso)
+- Revertir / restablecer configuración del sistema
+
+2. PARTICIÓN Y ANCLAJE DE PANTALLA
+- Zona de detección de partición de pantalla (Entire Screen, Right Screen, Left Screen)
+- Ancla focal / digitalizador táctil (toggle)
+- Ancla de toque focal (Apex, Mid, Center)
+- Dispersión / respuesta del anclaje focal (slider %)
+- Zonas de anclaje (Zona, Angosto, Medio, Ancho)
+- Calibrar la pantalla y el anclaje en pantalla
+- Bloquear coordenadas de sensibilidad
+
+3. SENSIBILIDAD Y ARRASTRE
+- Sensibilidad de barrido de doble eje (dinámica de esquina / ajuste)
+- Sens Eje X (barridos horizontales)
+- Sens Eje Y (barridos verticales / elevación)
+- Elevación de arrastre vertical (slider %)
+- Reset X / Y a línea nativa
+- Simulador de curva X/Y en tiempo real (previsualización antes de aplicar, con bloqueo de eje)
+
+4. PERFILES Y CURVAS DE RESPUESTA
+- Perfil de gesto de arrastre (Balanced, Quick Swipe, Snap Flick, Vertical Lock)
+- Curva de velocidad de respuesta al táctil (Linear 1:1, Kinetic Ramp, Precision, Aim Vector)
+- Perfiles de calibración rápida (Smooth Glide Profile [Standard], Hybrid All-Rounder [Standard], Quick Flick Control, Precision Vertical)
+- Presets por estilo de juego o agarre (2 dedos, 3-4 dedos, arrastre largo / giroscopio)
+
+5. HUD / OVERLAY LATERAL (GAME REAPER / QUICK CALIB)
+- Telemetría / porcentajes de carga o rendimiento
+- Accesos rápidos / módulos laterales (Ajustes rápidos, calibración rápida, protección térmica, perfiles por paquete)
+- Modo "sin distracciones" real (silenciar notificaciones flotantes y reducir animaciones internas con overlay activo)
+- Chequeo de salud de conexión Shizuku/ADB (estado vivo, latencia de comando y reconexión rápida sin salir del juego)
+
+6. AUTOMATIZACIÓN Y CONTEXTO
+- Disparadores por paquete y orientación (activar perfil al abrir el juego y revertir al salir)
+- Modo térmico / cooldown inteligente (reducción gradual de parámetros no críticos ante picos de temperatura)
+- Perfiles por nivel de batería (preset enchufado/alto rendimiento vs. batería baja)
+
+7. DIAGNÓSTICO TÁCTIL Y DE FRAME PACING
+- Gráfica de frametime y stutter (percentiles 1% / 0.1% lows y picos de latencia)
+- Mapa de calor de jitter y rechazo de palma en pruebas táctiles
+- Detector de touch drops / ghost touches en ráfaga sostenida
+- Modo "Antes / Después" en 10 segundos con rollback garantizado
+
+8. EXPANSIÓN CON SHIZUKU / ADB (POR PAQUETE Y SEGURA)
+- Perfiles gráficos por paquete (overrides tipo ANGLE/driver o LOD de texturas solo para el paquete activo, con reversión al salir)
+- Modo "Patata / Máximo FPS" reversible con detección de compatibilidad por SoC (MediaTek, Snapdragon, Exynos) y ocultado automático de flags rechazadas
+- Límite de background work enfocado en sesión (respetando whitelist estricta de teclado, launcher, voz, red y Shizuku)
+- Test de ruta y estabilidad de red (ping, jitter, pérdida de paquetes) y perfil de red por juego (limpieza de caché DNS del proceso al iniciar)
+- Ajuste de refresh rate / frame cap compatible por app
+- Perfil de audio competitivo (volumen/notificaciones y ducking rápido)
+- Bloqueo anti-toques accidentales en bordes
+
+9. FUNCIONES SOCIALES Y DE CREADORES
+- Tarjetas de benchmark compartibles (modelo, SoC, frametime, perfil y código/QR del preset, sin marcas de agua genéricas)
+- Repositorio / filtros de presets verificados por dispositivo (modelo, RAM, Hz)
+- Exportación / importación de perfiles en JSON legible
+
+10. ARQUITECTURA, SEGURIDAD, PERSISTENCIA Y UX
+- Separación estricta entre UI/overlays y cualquier intento de alterar memoria o binarios del juego; avisos claros de compatibilidad según permisos (ADB/Shizuku, capa del fabricante o root)
+- Validación de rangos y debounce en sliders para evitar spam de comandos o crashes
+- Persistencia real en JSON/SharedPreferences con snapshots por sesión y botón de rollback atómico
+- Indicador de estado real (aplicado / error / latencia de escritura) en lugar de porcentajes decorativos
+- Consola de comandos filtrada (modo dry-run con lo aplicado, lo rechazado por Android y restauración)
+- Asistente de calibración guiada y perfiles adaptativos por refresh rate (60/90/120/144 Hz)
+- Diseño dark mode minimalista de alto contraste, tipografía limpia, sin animaciones pesadas en el hilo principal ni bloqueos de bordes
+
+lo de los diseños ignóralo ya que ya tenemos los diseños hechos, parte del prompt lo hice con IA y no sabe lo que tenemos, casi casi es para que tengas más ideas de funciones.
+
+Recuerda que compilo en github, tengo un action llamado app completa y ahí corro workflow para que quede la apk final, no me vayas a hacer algo que no sirve, también la mejoración de inteligencia artificial que es sin conexión también mejorarlo no solo la de gémini que es con internet

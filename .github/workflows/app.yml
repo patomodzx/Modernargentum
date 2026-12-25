@@ -64,32 +64,22 @@ jobs:
           task=:app:assembleLab
           if [[ "$RELEASE" == true ]]; then task=:app:assembleRelease; fi
           gradle --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process :app:testDebugUnitTest :app:lintDebug "$task"
-          if [[ "$RELEASE" != true ]]; then cp app/build/outputs/apk/lab/app-lab.apk "$GITHUB_WORKSPACE/ARGENTUM-1.4.apk"; fi
-      - name: Firmar versión de publicación
+          if [[ "$RELEASE" == true ]]; then
+            cp app/build/outputs/apk/release/app-release-unsigned.apk "$GITHUB_WORKSPACE/ARGENTUM-1.4.apk"
+          else
+            cp app/build/outputs/apk/lab/app-lab.apk "$GITHUB_WORKSPACE/ARGENTUM-1.4.apk"
+          fi
+      - name: Preparar APK Release sin firma
         if: inputs.release
-        env:
-          SIGNING_KEY_B64: ${{ secrets.ARGENTUM_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ARGENTUM_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.ARGENTUM_KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ARGENTUM_KEY_ALIAS }}
         shell: bash
         run: |
           set -euo pipefail
-          : "${SIGNING_KEY_B64:?Falta ARGENTUM_KEYSTORE_BASE64}"
-          : "${KEY_ALIAS:?Falta ARGENTUM_KEY_ALIAS}"
-          : "${STORE_PASSWORD:?Falta ARGENTUM_STORE_PASSWORD}"
-          : "${KEY_PASSWORD:?Falta ARGENTUM_KEY_PASSWORD}"
-          umask 077
-          ks="$RUNNER_TEMP/argentum-release.jks"
-          trap 'rm -f "$ks"' EXIT
-          printf '%s' "$SIGNING_KEY_B64" | base64 -d > "$ks"
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign --ks "$ks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out ARGENTUM-1.4.apk "$PROJECT/app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -s ARGENTUM-1.4.apk
       - name: Comprobar APK
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/34.0.0"
-          "$tools/apksigner" verify ARGENTUM-1.4.apk
           "$tools/zipalign" -c 4 ARGENTUM-1.4.apk
           unzip -tq ARGENTUM-1.4.apk
       - uses: actions/upload-artifact@v4

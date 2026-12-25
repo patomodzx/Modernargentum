@@ -1,0 +1,98 @@
+name: App completa
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Firmar para publicación con mis secretos privados (opcional)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HUGO_PUBLIC_ORIGIN: ${{ vars.HUGO_PUBLIC_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Elegir el proyecto Kotlin sin mezclarlo con la app Java
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f argentum-android.zip ]]; then
+            unzip -q argentum-android.zip -d "$RUNNER_TEMP/argentum14"
+            project="$RUNNER_TEMP/argentum14/android"
+          elif [[ -f android/app/src/main/java/com/argentum/tuner/SessionPower.kt ]]; then
+            npm ci
+            node --experimental-strip-types --test tests/*.test.mjs
+            node --experimental-strip-types scripts/pack-android.mjs
+            project="$GITHUB_WORKSPACE/android"
+          else
+            echo 'Sube argentum-android.zip a la raíz o usa las fuentes completas de ARGENTUM 1.4.' >&2
+            exit 1
+          fi
+          test -s "$project/app/src/main/assets/lab/editor.js"
+          test -s "$project/app/src/main/assets/lab/presets.json"
+          test -s "$project/gradle/wrapper/gradle-wrapper.jar"
+          echo "PROJECT=$project" >> "$GITHUB_ENV"
+      - name: SDK y NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager 'platforms;android-34' 'build-tools;34.0.0' 'ndk;26.3.11579264'
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
+      - name: Probar y compilar
+        shell: bash
+        env:
+          RELEASE: ${{ inputs.release }}
+        run: |
+          set -euo pipefail
+          cd "$PROJECT"
+          gcc -Wall -Werror -O2 -o "$RUNNER_TEMP/test-arg" native/test_core.c native/argtouch_core.c -lm
+          "$RUNNER_TEMP/test-arg"
+          bash native/build-native.sh
+          task=:app:assembleLab
+          if [[ "$RELEASE" == true ]]; then task=:app:assembleRelease; fi
+          bash gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process :app:testDebugUnitTest :app:lintDebug "$task"
+          if [[ "$RELEASE" != true ]]; then cp app/build/outputs/apk/lab/app-lab.apk "$GITHUB_WORKSPACE/ARGENTUM-1.4.apk"; fi
+      - name: Firmar versión de publicación
+        if: inputs.release
+        env:
+          SIGNING_KEY_B64: ${{ secrets.ARGENTUM_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ARGENTUM_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ARGENTUM_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ARGENTUM_KEY_ALIAS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${SIGNING_KEY_B64:?Falta ARGENTUM_KEYSTORE_BASE64}"
+          : "${KEY_ALIAS:?Falta ARGENTUM_KEY_ALIAS}"
+          : "${STORE_PASSWORD:?Falta ARGENTUM_STORE_PASSWORD}"
+          : "${KEY_PASSWORD:?Falta ARGENTUM_KEY_PASSWORD}"
+          umask 077
+          ks="$RUNNER_TEMP/argentum-release.jks"
+          trap 'rm -f "$ks"' EXIT
+          printf '%s' "$SIGNING_KEY_B64" | base64 -d > "$ks"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign --ks "$ks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out ARGENTUM-1.4.apk "$PROJECT/app/build/outputs/apk/release/app-release-unsigned.apk"
+      - name: Comprobar APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/34.0.0"
+          "$tools/apksigner" verify ARGENTUM-1.4.apk
+          "$tools/zipalign" -c 4 ARGENTUM-1.4.apk
+          unzip -tq ARGENTUM-1.4.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: argentum-apk
+          path: ARGENTUM-1.4.apk
+          if-no-files-found: error

@@ -68,7 +68,7 @@ class MainActivity : Activity() {
                 builtInZoomControls = false
                 textZoom = 100
                 cacheMode = WebSettings.LOAD_NO_CACHE
-                mediaPlaybackRequiresUserGesture = true
+                mediaPlaybackRequiresUserGesture = false
             }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {

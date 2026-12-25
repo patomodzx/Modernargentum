@@ -14,7 +14,7 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.maxHeapSize = "750m"
-                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
             }
         }
     }

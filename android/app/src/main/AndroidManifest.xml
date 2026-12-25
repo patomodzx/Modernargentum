@@ -51,7 +51,7 @@
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="false">
 
-        <activity android:name=".LabActivity" android:exported="false"
+        <activity android:name="com.argentum.tuner.LabActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity
             android:name="com.argentum.tuner.MainActivity"

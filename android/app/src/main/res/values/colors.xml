@@ -25,4 +25,5 @@
     <color name="accent">@color/mint</color>
     <color name="ink">@color/silver_200</color>
     <color name="ink2">@color/silver_500</color>
+    <color name="launcher_bg">@color/carbon_950</color>
 </resources>

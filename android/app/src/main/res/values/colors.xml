@@ -19,4 +19,10 @@
     <color name="mint_dim">#2BB56A</color>
     <color name="amberx">#F5C542</color>
     <color name="coral">#FF6B57</color>
+
+    <!-- Aliases para el tema Java legado que aún se compila junto al módulo Kotlin. -->
+    <color name="bg">@color/carbon_950</color>
+    <color name="accent">@color/mint</color>
+    <color name="ink">@color/silver_200</color>
+    <color name="ink2">@color/silver_500</color>
 </resources>

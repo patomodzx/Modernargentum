@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+*.tsbuildinfo
+next-env.d.ts
+android/.gradle/
+android/**/build/
+android/local.properties
+*.keystore
+*.jks
+*.log
+__pycache__/

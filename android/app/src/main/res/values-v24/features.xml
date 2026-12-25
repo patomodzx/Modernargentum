@@ -1,0 +1,3 @@
+<resources>
+    <bool name="quick_tiles_enabled">true</bool>
+</resources>
